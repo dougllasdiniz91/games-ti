@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Jogos de classificação para concursos: Constituição Federal de 1988, Direito Administrativo, LGPD, LAI, Lei 8.112, Lei 14.133 e mais.">
+<title>Classifica Direito</title>
+<script>try{const t=localStorage.getItem("memti-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Base (equivalente ao que a hospedagem de artefatos acrescenta) */
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+/* Layout: menu em grade de fichas → tela de jogo com a carta da vez fixa no topo e os grupos (ou a matriz) logo abaixo; fluido do celular pequeno ao tablet e desktop */
+:root{
+  --bg:#eaeef2; --surface:#ffffff; --ink:#14202b; --muted:#566573; --line:#d2dae2;
+  --primary:#1b5a8a; --on-primary:#ffffff; --ok:#1d8556; --bad:#bf3d36;
+  --ok-bg:#e3f4ea; --bad-bg:#fbe7e5;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1319; --surface:#152029; --ink:#e3eaf0; --muted:#94a4b2; --line:#26343f;
+    --primary:#6cb0e4; --on-primary:#0b1a26; --ok:#4cc28d; --bad:#f06b62;
+    --ok-bg:#143326; --bad-bg:#3a1c1a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1319; --surface:#152029; --ink:#e3eaf0; --muted:#94a4b2; --line:#26343f;
+  --primary:#6cb0e4; --on-primary:#0b1a26; --ok:#4cc28d; --bad:#f06b62;
+  --ok-bg:#143326; --bad-bg:#3a1c1a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:clamp(14px,1.1vw + 10px,16px);line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:clamp(12px,3vw,24px) 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-size:.85em;letter-spacing:.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Menu ---------- */
+.topo{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+.topo-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topo h1{font-size:clamp(1.8rem,5vw,2.7rem);font-weight:800;letter-spacing:-.02em}
+.topo h1 span{color:var(--primary)}
+.topo p{margin:0;color:var(--muted);max-width:62ch}
+.grade{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.ficha{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:14px 16px;text-decoration:none;color:var(--ink);min-width:0;transition:border-color .15s,transform .15s}
+.ficha:hover{border-color:var(--primary);transform:translateY(-2px)}
+.ficha .linha1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ficha h2{font-size:1.15rem;font-weight:600}
+.ficha .ver{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.ficha .era{font-size:.78rem;color:var(--muted)}
+.ficha p{margin:0;font-size:.88rem;color:var(--muted)}
+.ficha .rodape{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+.ficha .rodape b{color:var(--ink);font-weight:600}
+.secao{margin-bottom:22px}
+.secao-tit{font-size:.8rem;font-family:var(--f-body);font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.nota{margin-top:24px;font-size:.84rem;color:var(--muted);max-width:75ch}
+
+/* ---------- Jogo ---------- */
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+.voltar{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--primary);font-weight:600}
+.barra .titulo{min-width:0;flex:1 1 180px}
+.barra h1{font-size:clamp(1.2rem,3.5vw,1.5rem);font-weight:800}
+.barra .ver{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.barra .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:.9rem;text-decoration:none;color:var(--ink)}
+.btn-tema{gap:6px}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:600}
+select.btn{padding:8px}
+.placar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:.85rem;color:var(--muted);margin-bottom:10px}
+.placar b{font-variant-numeric:tabular-nums;color:var(--ink);font-size:1rem;margin-right:3px}
+.placar .ok b{color:var(--ok)} .placar .bad b{color:var(--bad)}
+.placar label{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.placar input{width:18px;height:18px;accent-color:var(--primary)}
+.progresso{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.progresso i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+
+/* Carta da vez: o resultado aparece no selo ACIMA do nome, e a carta só troca depois */
+.carta{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border:2px solid var(--ink);
+  border-radius:var(--r);padding:12px 16px 14px;margin-bottom:14px;box-shadow:0 6px 0 -2px var(--line);transition:border-color .15s,background-color .15s}
+.selo{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--muted);border-radius:999px;padding:2px 0;min-height:24px}
+.carta .txt{font-family:var(--f-display);font-weight:600;font-size:clamp(1.1rem,3.2vw,1.5rem);line-height:1.25;margin-top:4px;min-height:1.25em;overflow-wrap:anywhere}
+.carta.ok{border-color:var(--ok);background:var(--ok-bg)}
+.carta.bad{border-color:var(--bad);background:var(--bad-bg)}
+.carta.ok .selo{color:var(--ok);background:var(--surface);padding:2px 10px}
+.carta.bad .selo{color:var(--bad);background:var(--surface);padding:2px 10px}
+.carta.bad{animation:treme .3s}
+@keyframes treme{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.grupos{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.grupo{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0;overflow:hidden}
+.grupo>button{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;align-items:center;text-align:left;border:0;background:transparent;padding:12px 14px;min-height:60px}
+.grupo>button:hover{background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
+.grupo>button:active{background:color-mix(in srgb,var(--primary) 16%,var(--surface))}
+.grupo .sig{font-family:var(--f-display);font-weight:800;font-size:1.1rem;color:var(--primary)}
+.grupo .nm{font-size:.84rem;color:var(--muted);line-height:1.25;min-width:0}
+.grupo .cont{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.grupo .tecla{display:none}
+.grupo ul{list-style:none;margin:0;padding:8px 14px 10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:.84rem}
+.grupo ul:empty{display:none}
+.grupo li{display:flex;gap:6px;min-width:0}
+.grupo li .mono{color:var(--muted);flex:none}
+.grupo li::before{content:"✓";color:var(--ok);flex:none}
+.oculta-lista .grupo ul{display:none}
+.grupo.flash-ok{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
+.grupo.flash-bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset}
+
+/* Matriz do PMBOK 6: cabe na tela; em telas estreitas usa rótulos curtos */
+.matriz-wrap{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+table.matriz{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.8rem}
+.matriz th,.matriz td{border:1px solid var(--line);padding:0;vertical-align:top}
+.matriz tr>*:first-child{border-left:0} .matriz tr>*:last-child{border-right:0}
+.matriz thead th{font-family:var(--f-display);font-weight:600;padding:8px 4px;text-align:center;background:var(--bg);line-height:1.2}
+.matriz thead th:first-child{width:24%}
+.matriz tbody th{text-align:left;padding:6px;font-weight:600;background:var(--bg);line-height:1.2;overflow-wrap:break-word;hyphens:auto}
+.matriz tbody th .mono{color:var(--muted)}
+.matriz td button{display:flex;flex-wrap:wrap;align-content:flex-start;gap:3px;width:100%;min-height:48px;border:0;background:transparent;padding:5px}
+.matriz td button:hover{background:color-mix(in srgb,var(--primary) 9%,var(--surface))}
+.matriz .chip{font-family:var(--f-mono);font-size:.7rem;padding:1px 4px;border-radius:4px;background:var(--ok-bg);color:var(--ink)}
+.oculta-lista .matriz .chip{visibility:hidden}
+.matriz td.flash-ok button{box-shadow:0 0 0 3px var(--ok) inset}
+.matriz td.flash-bad button{box-shadow:0 0 0 3px var(--bad) inset}
+.curto{display:none}
+
+.fim{background:var(--surface);border:2px solid var(--ok);border-radius:var(--r);padding:18px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.fim h2{font-size:1.4rem}
+.fim ul{margin:0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+.fim .acoes{display:flex;gap:8px;flex-wrap:wrap}
+
+details.gab{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
+details.gab summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.gab-col{columns:2 280px;column-gap:24px;padding-bottom:10px;font-size:.84rem}
+.gab-col h3{font-size:.95rem;margin:10px 0 4px;break-after:avoid}
+.gab-col ul{list-style:none;margin:0;padding:0}
+.gab-col li{break-inside:avoid;margin-bottom:3px}
+.gab-col li .mono{color:var(--muted);margin-right:6px}
+
+/* ---------- Blocos (Constituição, Administrativo, Leis) ---------- */
+.blocos{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-bottom:8px}
+.bloco{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--primary);
+  border-radius:var(--r);padding:18px 18px 14px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.bloco:hover{border-color:var(--primary);transform:translateY(-2px)}
+.bloco-sig{font-family:var(--f-mono);font-size:.8rem;color:var(--primary);letter-spacing:.04em}
+.bloco h2{font-size:1.35rem;font-weight:800}
+.bloco p{margin:0;font-size:.9rem;color:var(--muted)}
+.bloco .rodape{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-size:.8rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+.bloco .rodape b{color:var(--ink)}
+.topo .voltar{min-height:44px}
+.desc-jogo{margin:-4px 0 10px;font-size:.86rem;color:var(--muted);max-width:90ch}
+/* ---------- Rodapé: criador e apoio via Pix ---------- */
+/* Rodapé sempre no fim da tela, mesmo com pouco conteúdo */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.wrap{flex:1 0 auto;width:100%}
+.rodape-site{flex-shrink:0}
+.rodape-site{border-top:1px solid var(--line);background:var(--surface);margin-top:8px}
+.rs-inner{max-width:1180px;margin:0 auto;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:24px 40px;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:start}
+.rs-rot{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.rs-autor strong{display:block;font-family:var(--f-display);font-size:1.35rem;font-weight:800;margin-top:2px}
+.rs-autor p{margin:6px 0 0;color:var(--muted);font-size:.9rem;max-width:42ch}
+.rs-pix{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.rs-qr{flex:none;width:176px;max-width:100%;background:#ffffff;border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.rs-qr svg{display:block;width:100%;height:auto}
+.rs-pix-txt{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.rs-pix-txt h2{font-size:1.2rem;font-weight:800}
+.rs-pix-txt p{margin:0;font-size:.92rem;max-width:60ch}
+.rs-chave{display:flex;flex-direction:column;gap:2px}
+.rs-chave span{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.rs-chave code{font-family:var(--f-mono);font-size:1rem;overflow-wrap:anywhere;user-select:all}
+.rs-botoes{display:flex;gap:8px;flex-wrap:wrap}
+.rs-aviso{color:var(--muted);font-size:.82rem!important}
+.rs-aviso.ok{color:var(--ok)}
+@media (max-width:760px){ .rs-inner{grid-template-columns:1fr} .rs-pix{flex-direction:column;align-items:stretch} .rs-qr{align-self:center;width:200px} .rs-botoes>*{flex:1 1 180px} }
+/* Computador com teclado: mostra os atalhos 1–9 */
+@media (hover:hover) and (pointer:fine){ .grupo .tecla{display:inline;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;grid-column:3;grid-row:2;justify-self:end} }
+/* Celular */
+@media (max-width:600px){
+  .grupos{grid-template-columns:1fr 1fr;gap:8px}
+  .grupo>button{grid-template-columns:1fr auto;padding:10px 12px;row-gap:2px}
+  .grupo .nm{grid-column:1 / -1;font-size:.78rem}
+  .barra .acoes{width:100%} .barra .acoes>*{flex:1}
+  .barra .acoes{flex-wrap:nowrap} .barra .acoes>*{flex:1 1 0;min-width:0} .barra .acoes>select{flex-grow:3} .barra .acoes>button{flex-grow:2}
+  .barra .acoes>.btn-tema{flex:none;width:44px;padding:8px 0} .btn-tema .rot{display:none}
+  .placar label{margin-left:0}
+  #alvos:not(.oculta-lista) .grupos{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .longo{display:none} .curto{display:inline}
+  table.matriz{font-size:.72rem}
+  .matriz thead th:first-child{width:30%}
+  .matriz .chip{font-size:.64rem;padding:1px 3px}
+}
+@media (max-width:340px){ .grupos{grid-template-columns:1fr} }
+/* Celular deitado: carta deixa de ser fixa para sobrar espaço */
+@media (max-height:500px) and (orientation:landscape){ .carta{position:static} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app" lang="pt-BR"></div>
+
+<footer class="rodape-site">
+  <div class="rs-inner">
+    <div class="rs-autor">
+      <span class="rs-rot">Criador do projeto</span>
+      <strong>Dougllas Diniz</strong>
+      <p>Criei o Classifica Direito para ajudar quem estuda a parte jurídica dos concursos. O uso é livre e gratuito.</p>
+    </div>
+    <div class="rs-pix">
+      <div class="rs-qr" id="pix-qr" role="img" aria-label="QR Code para fazer um Pix ao criador do projeto"></div>
+      <div class="rs-pix-txt">
+        <h2>Gostou? Apoie com um Pix</h2>
+        <p>Se os jogos estão ajudando nos seus estudos, faça um Pix de qualquer valor. O valor de um café já ajuda a manter o conteúdo atualizado com as novas versões das normas e a criar novos jogos. Obrigado pelo apoio!</p>
+        <div class="rs-chave"><span>Chave Pix (e-mail)</span><code id="pix-chave">dmd.dougllas@gmail.com</code></div>
+        <div class="rs-botoes">
+          <button class="btn pri" id="copiar-pix" type="button">Copiar Pix copia e cola</button>
+          <button class="btn" id="copiar-chave" type="button">Copiar chave</button>
+        </div>
+        <p class="rs-aviso" id="pix-aviso" aria-live="polite">Abra o app do seu banco e leia o QR Code, ou copie o código e use a opção Pix copia e cola.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/* ---------- Pix: QR Code e botões de copiar ---------- */
+(function(){
+  const PIX = "00020126440014br.gov.bcb.pix0122dmd.dougllas@gmail.com5204000053039865802BR5914DOUGLLAS DINIZ6006BRASIL62070503***6304DF49";
+  const CHAVE = "dmd.dougllas@gmail.com";
+  const caixa = document.getElementById("pix-qr");
+  try {
+    const q = qrcode(0, "M"); q.addData(PIX); q.make();
+    const n = q.getModuleCount(); let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    caixa.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#ffffff"/><path d="${d}" fill="#000000"/></svg>`;
+  } catch (e) { caixa.hidden = true; }
+  const aviso = document.getElementById("pix-aviso");
+  function copiar(texto, msg, alvoSelecao) {
+    const ok = () => { aviso.textContent = msg; aviso.classList.add("ok"); };
+    const falha = () => {
+      const sel = getSelection(), r = document.createRange();
+      r.selectNodeContents(alvoSelecao); sel.removeAllRanges(); sel.addRange(r);
+      aviso.textContent = "Não deu para copiar automaticamente. O texto está selecionado: copie manualmente.";
+      aviso.classList.remove("ok");
+    };
+    try { navigator.clipboard.writeText(texto).then(ok, falha); } catch (e) { falha(); }
+  }
+  const chaveEl = document.getElementById("pix-chave");
+  document.getElementById("copiar-chave").addEventListener("click", () => copiar(CHAVE, "Chave Pix copiada. Cole no app do seu banco.", chaveEl));
+  document.getElementById("copiar-pix").addEventListener("click", () => {
+    const tmp = document.createElement("span"); tmp.textContent = PIX; tmp.className = "sr"; document.body.append(tmp);
+    copiar(PIX, "Código Pix copia e cola copiado. Cole no app do seu banco.", tmp);
+    setTimeout(() => tmp.remove(), 4000);
+  });
+})();
+</script>
+
+<script>
+/* =====================================================================
+   Conteúdo. Cada jogo: grupos e itens. Item: [referência, texto, grupo].
+   A referência (artigo, inciso, súmula) só aparece depois da resposta.
+   Textos resumidos com palavras próprias, sem substituir a leitura da lei.
+   ===================================================================== */
+const JOGOS = [
+/* ---------------- CONSTITUIÇÃO FEDERAL ---------------- */
+{
+  id:"cf-titulos", nome:"Títulos da CF/88", ref:"9 títulos · arts. 1º a 250", ver:"Capítulos e temas → título",
+  desc:"Encaixe cada capítulo ou tema no título da Constituição a que ele pertence.",
+  grupos:[["I","Princípios Fundamentais (arts. 1º–4º)"],["II","Direitos e Garantias Fundamentais (arts. 5º–17)"],["III","Organização do Estado (arts. 18–43)"],["IV","Organização dos Poderes (arts. 44–135)"],["V","Defesa do Estado e das Instituições Democráticas (arts. 136–144)"],["VI","Tributação e Orçamento (arts. 145–169)"],["VII","Ordem Econômica e Financeira (arts. 170–192)"],["VIII","Ordem Social (arts. 193–232)"],["IX","Disposições Constitucionais Gerais (arts. 233–250)"]],
+  itens:[
+  ["Art. 1º","Fundamentos da República: soberania, cidadania, dignidade da pessoa humana...","I"],["Art. 2º","Poderes independentes e harmônicos entre si","I"],["Art. 3º","Objetivos fundamentais da República","I"],["Art. 4º","Princípios das relações internacionais","I"],
+  ["Art. 5º","Direitos e deveres individuais e coletivos","II"],["Arts. 6º a 11","Direitos sociais","II"],["Arts. 12 e 13","Nacionalidade","II"],["Arts. 14 a 16","Direitos políticos","II"],["Art. 17","Partidos políticos","II"],
+  ["Arts. 18 e 19","Organização político-administrativa","III"],["Arts. 20 a 24","União: bens e competências","III"],["Arts. 25 a 28","Estados federados","III"],["Arts. 29 a 31","Municípios","III"],["Arts. 32 e 33","Distrito Federal e Territórios","III"],["Arts. 34 a 36","Intervenção federal e estadual","III"],["Arts. 37 a 43","Administração Pública e servidores públicos","III"],
+  ["Arts. 44 a 75","Poder Legislativo","IV"],["Arts. 59 a 69","Processo legislativo","IV"],["Arts. 70 a 75","Fiscalização contábil, financeira e orçamentária (TCU)","IV"],["Arts. 76 a 91","Poder Executivo","IV"],["Arts. 92 a 126","Poder Judiciário","IV"],["Arts. 127 a 135","Funções essenciais à Justiça: MP, Advocacia Pública, Advocacia e Defensoria","IV"],
+  ["Arts. 136 a 141","Estado de defesa e estado de sítio","V"],["Arts. 142 e 143","Forças Armadas","V"],["Art. 144","Segurança pública","V"],
+  ["Arts. 145 a 162","Sistema Tributário Nacional","VI"],["Arts. 163 a 169","Finanças públicas e orçamentos","VI"],
+  ["Arts. 170 a 181","Princípios gerais da atividade econômica","VII"],["Arts. 182 e 183","Política urbana","VII"],["Arts. 184 a 191","Política agrícola e fundiária e reforma agrária","VII"],["Art. 192","Sistema Financeiro Nacional","VII"],
+  ["Arts. 194 a 204","Seguridade social: saúde, previdência e assistência social","VIII"],["Arts. 205 a 217","Educação, cultura e desporto","VIII"],["Arts. 218 a 219-B","Ciência, tecnologia e inovação","VIII"],["Arts. 220 a 224","Comunicação social","VIII"],["Art. 225","Meio ambiente","VIII"],["Arts. 226 a 230","Família, criança, adolescente, jovem e idoso","VIII"],["Arts. 231 e 232","Índios","VIII"],
+  ["Art. 236","Serviços notariais e de registro exercidos em caráter privado, por delegação","IX"],["Art. 239","PIS/PASEP financia o seguro-desemprego e o abono salarial","IX"],["Art. 242, §2º","Colégio Pedro II mantido na órbita federal","IX"]]
+},
+{
+  id:"cf-principios", nome:"Princípios fundamentais", ref:"Título I · arts. 1º a 4º", ver:"Fundamentos · objetivos · relações internacionais",
+  desc:"Diga se cada item é fundamento da República (art. 1º), objetivo fundamental (art. 3º) ou princípio das relações internacionais (art. 4º). Dica: fundamentos são substantivos (SO-CI-DI-VA-PLU); objetivos começam com verbo.",
+  grupos:[["FUN","Fundamentos (art. 1º)"],["OBJ","Objetivos fundamentais (art. 3º)"],["RI","Relações internacionais (art. 4º)"]],
+  itens:[
+  ["Art. 1º, I","Soberania","FUN"],["Art. 1º, II","Cidadania","FUN"],["Art. 1º, III","Dignidade da pessoa humana","FUN"],["Art. 1º, IV","Valores sociais do trabalho e da livre iniciativa","FUN"],["Art. 1º, V","Pluralismo político","FUN"],
+  ["Art. 3º, I","Construir uma sociedade livre, justa e solidária","OBJ"],["Art. 3º, II","Garantir o desenvolvimento nacional","OBJ"],["Art. 3º, III","Erradicar a pobreza e a marginalização e reduzir as desigualdades sociais e regionais","OBJ"],["Art. 3º, IV","Promover o bem de todos, sem preconceitos de origem, raça, sexo, cor, idade e outras formas de discriminação","OBJ"],
+  ["Art. 4º, I","Independência nacional","RI"],["Art. 4º, II","Prevalência dos direitos humanos","RI"],["Art. 4º, III","Autodeterminação dos povos","RI"],["Art. 4º, IV","Não intervenção","RI"],["Art. 4º, V","Igualdade entre os Estados","RI"],["Art. 4º, VI","Defesa da paz","RI"],["Art. 4º, VII","Solução pacífica dos conflitos","RI"],["Art. 4º, VIII","Repúdio ao terrorismo e ao racismo","RI"],["Art. 4º, IX","Cooperação entre os povos para o progresso da humanidade","RI"],["Art. 4º, X","Concessão de asilo político","RI"],["Art. 4º, par. único","Integração econômica, política, social e cultural dos povos da América Latina","RI"]]
+},
+{
+  id:"cf-titulo2", nome:"Título II: direitos e garantias", ref:"Arts. 5º a 17 · 5 capítulos", ver:"Dispositivo → capítulo",
+  desc:"Encaixe cada dispositivo no capítulo certo do Título II.",
+  grupos:[["I","Direitos e deveres individuais e coletivos (art. 5º)"],["II","Direitos sociais (arts. 6º–11)"],["III","Nacionalidade (arts. 12–13)"],["IV","Direitos políticos (arts. 14–16)"],["V","Partidos políticos (art. 17)"]],
+  itens:[
+  ["Art. 5º, XI","A casa é asilo inviolável do indivíduo","I"],["Art. 5º, IV","Livre manifestação do pensamento, vedado o anonimato","I"],["Art. 5º, XLII","Racismo é crime inafiançável e imprescritível","I"],["Art. 5º, LXXVIII","Razoável duração do processo","I"],["Art. 5º, XXXVI","A lei não prejudicará o direito adquirido, o ato jurídico perfeito e a coisa julgada","I"],["Art. 5º, LVII","Ninguém será considerado culpado até o trânsito em julgado de sentença penal condenatória","I"],["Art. 5º, XXIII","A propriedade atenderá a sua função social","I"],["Art. 5º, LXXIX","Direito à proteção dos dados pessoais, inclusive nos meios digitais","I"],
+  ["Art. 6º","Educação, saúde, alimentação, trabalho, moradia, transporte, lazer e segurança","II"],["Art. 7º, XVIII","Licença à gestante de 120 dias, sem prejuízo do emprego e do salário","II"],["Art. 7º, XXXIII","Proibição de trabalho noturno, perigoso ou insalubre a menores de 18 anos","II"],["Art. 7º, XIII","Jornada de até 8 horas diárias e 44 semanais","II"],["Art. 8º","Livre associação profissional ou sindical","II"],["Art. 9º","Direito de greve","II"],["Art. 6º, par. único","Renda básica familiar para brasileiros em situação de vulnerabilidade social","II"],
+  ["Art. 12, I, a","Nascidos no Brasil, ainda que de pais estrangeiros que não estejam a serviço de seu país, são natos","III"],["Art. 12, §3º","Cargos privativos de brasileiro nato, como Presidente e Ministro do STF","III"],["Art. 12, II, b","Naturalização do estrangeiro residente há mais de 15 anos ininterruptos e sem condenação penal","III"],["Art. 13","A língua portuguesa é o idioma oficial","III"],["Art. 13, §1º","Símbolos nacionais: bandeira, hino, armas e selo","III"],
+  ["Art. 14","Sufrágio universal, voto direto e secreto, plebiscito, referendo e iniciativa popular","IV"],["Art. 14, §1º, II","Voto facultativo para analfabetos, maiores de 70 anos e jovens de 16 e 17 anos","IV"],["Art. 14, §3º, VI, a","Idade mínima de 35 anos para Presidente, Vice e Senador","IV"],["Art. 15","Vedada a cassação de direitos políticos; perda ou suspensão só nos casos previstos","IV"],["Art. 16","Princípio da anualidade: lei que altera o processo eleitoral não vale para eleição em até 1 ano","IV"],
+  ["Art. 17, I","Caráter nacional","V"],["Art. 17, §4º","Vedada a utilização de organização paramilitar","V"],["Art. 17, §1º","Autonomia para definir estrutura interna e regras de fidelidade","V"],["Art. 17, §2º","Personalidade jurídica na forma da lei civil e registro dos estatutos no TSE","V"],["Art. 17, §3º","Acesso ao fundo partidário e ao rádio e TV gratuitos, conforme a cláusula de desempenho","V"]]
+},
+{
+  id:"cf-titulo3", nome:"Título III: organização do Estado", ref:"Arts. 18 a 43 · 7 capítulos", ver:"Dispositivo → capítulo",
+  desc:"Encaixe cada dispositivo no capítulo certo do Título III.",
+  grupos:[["OPA","Organização político-administrativa (arts. 18–19)"],["UNI","União (arts. 20–24)"],["EST","Estados federados (arts. 25–28)"],["MUN","Municípios (arts. 29–31)"],["DFT","Distrito Federal e Territórios (arts. 32–33)"],["INT","Intervenção (arts. 34–36)"],["ADM","Administração Pública (arts. 37–43)"]],
+  itens:[
+  ["Art. 18, §1º","Brasília é a Capital Federal","OPA"],["Art. 18, §4º","Criação, incorporação, fusão e desmembramento de Municípios","OPA"],["Art. 19, I","Vedado estabelecer cultos religiosos ou igrejas, subvencioná-los ou embaraçar seu funcionamento","OPA"],["Art. 18, §2º","Os Territórios Federais integram a União","OPA"],
+  ["Art. 20","Bens da União, como o mar territorial e os recursos minerais","UNI"],["Art. 21","Competências administrativas exclusivas da União","UNI"],["Art. 22","Competência privativa da União para legislar","UNI"],["Art. 23","Competência comum dos entes federativos","UNI"],["Art. 24","Competência legislativa concorrente","UNI"],
+  ["Art. 25, §2º","Exploração dos serviços locais de gás canalizado","EST"],["Art. 26","Bens dos Estados, como as águas superficiais e subterrâneas","EST"],["Art. 27","Assembleia Legislativa e número de deputados estaduais","EST"],["Art. 28","Eleição do Governador e do Vice-Governador","EST"],
+  ["Art. 29","Lei orgânica municipal e número de vereadores","MUN"],["Art. 29-A","Limites de despesa do Poder Legislativo municipal","MUN"],["Art. 30","Competências dos Municípios","MUN"],["Art. 31","Fiscalização do Município pela Câmara Municipal","MUN"],
+  ["Art. 32","Vedada a divisão do Distrito Federal em Municípios","DFT"],["Art. 33","Organização administrativa e judiciária dos Territórios","DFT"],
+  ["Art. 34","Hipóteses de intervenção da União nos Estados e no DF","INT"],["Art. 35","Intervenção do Estado em seus Municípios","INT"],["Art. 36","Requisitos para decretar a intervenção (requisição, provimento, controle político)","INT"],
+  ["Art. 37","Princípios da Administração Pública (LIMPE)","ADM"],["Art. 37, II","Investidura em cargo ou emprego público depende de concurso","ADM"],["Art. 39","Regime jurídico e planos de carreira dos servidores","ADM"],["Art. 40","Regime próprio de previdência dos servidores","ADM"],["Art. 41","Estabilidade após 3 anos de efetivo exercício","ADM"],["Art. 42","Militares dos Estados, do DF e dos Territórios","ADM"],["Art. 43","Regiões: ação da União em um mesmo complexo geoeconômico e social","ADM"]]
+},
+{
+  id:"cf-titulo4", nome:"Título IV: organização dos Poderes", ref:"Arts. 44 a 135 · 4 capítulos", ver:"Dispositivo → capítulo",
+  desc:"Encaixe cada dispositivo no capítulo certo do Título IV.",
+  grupos:[["LEG","Poder Legislativo (arts. 44–75)"],["EXE","Poder Executivo (arts. 76–91)"],["JUD","Poder Judiciário (arts. 92–126)"],["FEJ","Funções essenciais à Justiça (arts. 127–135)"]],
+  itens:[
+  ["Art. 45","Câmara dos Deputados: representantes do povo, eleitos pelo sistema proporcional","LEG"],["Art. 53","Imunidade material: parlamentares invioláveis por opiniões, palavras e votos","LEG"],["Art. 58, §3º","CPIs com poderes de investigação próprios das autoridades judiciais","LEG"],["Art. 60","Emenda à Constituição e cláusulas pétreas","LEG"],["Art. 62","Medidas provisórias","LEG"],["Art. 71","TCU auxilia o Congresso no controle externo","LEG"],
+  ["Art. 77","Eleição do Presidente por maioria absoluta dos votos válidos, com segundo turno","EXE"],["Art. 80","Linha sucessória: Presidentes da Câmara, do Senado e do STF","EXE"],["Art. 84","Atribuições privativas do Presidente da República","EXE"],["Art. 85","Crimes de responsabilidade do Presidente","EXE"],["Art. 87","Ministros de Estado: brasileiros maiores de 21 anos","EXE"],["Art. 89","Conselho da República","EXE"],["Art. 91","Conselho de Defesa Nacional","EXE"],
+  ["Art. 93, I","Ingresso na magistratura exige 3 anos de atividade jurídica","JUD"],["Art. 94","Quinto constitucional","JUD"],["Art. 95","Vitaliciedade, inamovibilidade e irredutibilidade de subsídio dos juízes","JUD"],["Art. 100","Precatórios","JUD"],["Art. 103","Legitimados para propor ADI e ADC","JUD"],["Art. 103-A","Súmula vinculante","JUD"],["Art. 103-B","Conselho Nacional de Justiça (CNJ)","JUD"],
+  ["Art. 127","Ministério Público: instituição permanente, essencial à função jurisdicional","FEJ"],["Art. 129, I","Promover, privativamente, a ação penal pública","FEJ"],["Art. 130-A","Conselho Nacional do Ministério Público (CNMP)","FEJ"],["Art. 131","Advocacia-Geral da União","FEJ"],["Art. 132","Procuradores dos Estados e do DF","FEJ"],["Art. 133","O advogado é indispensável à administração da justiça","FEJ"],["Art. 134","Defensoria Pública","FEJ"]]
+},
+{
+  id:"cf-comp-uniao", nome:"Competências: arts. 21 a 24", ref:"Exclusiva · privativa · comum · concorrente", ver:"Materiais × legislativas",
+  desc:"Diga se cada competência é exclusiva da União (art. 21), privativa da União para legislar (art. 22), comum a todos os entes (art. 23) ou concorrente (art. 24). Lembre: Municípios não estão no art. 24, mas suplementam a legislação (art. 30, II).",
+  grupos:[["21","Exclusiva da União · material"],["22","Privativa da União · legislativa"],["23","Comum: União, Estados, DF e Municípios · material"],["24","Concorrente: União, Estados e DF · legislativa"]],
+  itens:[
+  ["Art. 21, I","Manter relações com Estados estrangeiros e participar de organizações internacionais","21"],["Art. 21, II","Declarar a guerra e celebrar a paz","21"],["Art. 21, V","Decretar o estado de sítio, o estado de defesa e a intervenção federal","21"],["Art. 21, VII","Emitir moeda","21"],["Art. 21, X","Manter o serviço postal e o correio aéreo nacional","21"],["Art. 21, XI","Explorar os serviços de telecomunicações","21"],["Art. 21, XIV","Organizar e manter a polícia civil, a polícia penal, a polícia militar e o corpo de bombeiros do DF","21"],["Art. 21, XVI","Exercer a classificação indicativa de diversões públicas e de programas de rádio e TV","21"],["Art. 21, XVII","Conceder anistia","21"],["Art. 21, XVIII","Planejar e promover a defesa permanente contra calamidades públicas, como secas e inundações","21"],["Art. 21, XXII","Executar os serviços de polícia marítima, aeroportuária e de fronteiras","21"],["Art. 21, XXIII","Explorar os serviços e instalações nucleares","21"],["Art. 21, XXIV","Organizar, manter e executar a inspeção do trabalho","21"],["Art. 21, XXVI","Organizar e fiscalizar a proteção e o tratamento de dados pessoais","21"],
+  ["Art. 22, I","Legislar sobre direito civil, comercial, penal, processual, eleitoral, agrário, marítimo, aeronáutico, espacial e do trabalho","22"],["Art. 22, II","Legislar sobre desapropriação","22"],["Art. 22, IV","Legislar sobre águas, energia, informática, telecomunicações e radiodifusão","22"],["Art. 22, XI","Legislar sobre trânsito e transporte","22"],["Art. 22, XII","Legislar sobre jazidas, minas e outros recursos minerais","22"],["Art. 22, XIII","Legislar sobre nacionalidade, cidadania e naturalização","22"],["Art. 22, XIV","Legislar sobre populações indígenas","22"],["Art. 22, XX","Legislar sobre sistemas de consórcios e sorteios","22"],["Art. 22, XXIII","Legislar sobre seguridade social","22"],["Art. 22, XXIV","Legislar sobre diretrizes e bases da educação nacional","22"],["Art. 22, XXV","Legislar sobre registros públicos","22"],["Art. 22, XXVII","Legislar sobre normas gerais de licitação e contratação","22"],["Art. 22, XXIX","Legislar sobre propaganda comercial","22"],["Art. 22, XXX","Legislar sobre proteção e tratamento de dados pessoais","22"],
+  ["Art. 23, I","Zelar pela guarda da Constituição, das leis e das instituições democráticas e conservar o patrimônio público","23"],["Art. 23, II","Cuidar da saúde e assistência pública e da proteção das pessoas com deficiência","23"],["Art. 23, V","Proporcionar os meios de acesso à cultura, à educação, à ciência, à tecnologia, à pesquisa e à inovação","23"],["Art. 23, VI","Proteger o meio ambiente e combater a poluição em qualquer de suas formas","23"],["Art. 23, VII","Preservar as florestas, a fauna e a flora","23"],["Art. 23, VIII","Fomentar a produção agropecuária e organizar o abastecimento alimentar","23"],["Art. 23, IX","Promover programas de construção de moradias e de melhoria do saneamento básico","23"],["Art. 23, X","Combater as causas da pobreza e os fatores de marginalização","23"],["Art. 23, XI","Registrar, acompanhar e fiscalizar as concessões de pesquisa e exploração de recursos hídricos e minerais","23"],["Art. 23, XII","Estabelecer e implantar política de educação para a segurança do trânsito","23"],
+  ["Art. 24, I","Legislar sobre direito tributário, financeiro, penitenciário, econômico e urbanístico","24"],["Art. 24, II","Legislar sobre orçamento","24"],["Art. 24, III","Legislar sobre juntas comerciais","24"],["Art. 24, IV","Legislar sobre custas dos serviços forenses","24"],["Art. 24, V","Legislar sobre produção e consumo","24"],["Art. 24, VI","Legislar sobre florestas, caça, pesca, fauna, conservação da natureza e proteção do meio ambiente","24"],["Art. 24, IX","Legislar sobre educação, cultura, ensino, desporto, ciência, tecnologia, pesquisa e inovação","24"],["Art. 24, X","Legislar sobre criação, funcionamento e processo do juizado de pequenas causas","24"],["Art. 24, XI","Legislar sobre procedimentos em matéria processual","24"],["Art. 24, XII","Legislar sobre previdência social, proteção e defesa da saúde","24"],["Art. 24, XIII","Legislar sobre assistência jurídica e defensoria pública","24"],["Art. 24, XV","Legislar sobre proteção à infância e à juventude","24"],["Art. 24, XVI","Legislar sobre organização, garantias, direitos e deveres das polícias civis","24"]]
+},
+{
+  id:"cf-comp-entes", nome:"Estados, Municípios, DF e Territórios", ref:"Arts. 18, 25 a 33", ver:"Competências e regras de cada ente",
+  desc:"Encaixe cada competência ou regra no ente federativo a que a Constituição a atribui.",
+  grupos:[["EST","Estados (arts. 25–28)"],["MUN","Municípios (arts. 29–31)"],["DF","Distrito Federal (art. 32)"],["TER","Territórios (art. 33)"]],
+  itens:[
+  ["Art. 25, §1º","Competência remanescente: tudo o que a Constituição não lhe vedar","EST"],["Art. 25, §2º","Explorar diretamente, ou por concessão, os serviços locais de gás canalizado","EST"],["Art. 25, §3º","Instituir, por lei complementar, regiões metropolitanas, aglomerações urbanas e microrregiões","EST"],["Art. 18, §4º","Criar, incorporar, fundir e desmembrar Municípios por lei, após plebiscito","EST"],["Art. 27","Número de deputados da Assembleia corresponde ao triplo da representação do Estado na Câmara dos Deputados","EST"],
+  ["Art. 30, I","Legislar sobre assuntos de interesse local","MUN"],["Art. 30, II","Suplementar a legislação federal e a estadual no que couber","MUN"],["Art. 30, IV","Criar, organizar e suprimir distritos, observada a legislação estadual","MUN"],["Art. 30, V","Organizar e prestar os serviços públicos de interesse local, incluído o transporte coletivo","MUN"],["Art. 30, VI","Manter, com cooperação da União e do Estado, programas de educação infantil e de ensino fundamental","MUN"],["Art. 30, VIII","Promover o ordenamento territorial: uso, parcelamento e ocupação do solo urbano","MUN"],["Art. 31, §4º","Vedada a criação de Tribunais, Conselhos ou órgãos de Contas próprios","MUN"],["Art. 29","Lei orgânica votada em dois turnos e aprovada por 2/3 da Câmara de Vereadores","MUN"],
+  ["Art. 32, caput","Vedada a sua divisão em Municípios","DF"],["Art. 32, §1º","Acumula as competências legislativas reservadas aos Estados e aos Municípios","DF"],["Art. 32, caput","Lei orgânica aprovada por 2/3 da Câmara Legislativa","DF"],["Art. 32, §4º","Lei federal dispõe sobre a utilização, pelo governo local, das polícias e do corpo de bombeiros","DF"],["Art. 32, §2º","Eleição do Governador coincide com a dos Governadores dos Estados","DF"],
+  ["Art. 18, §2º","Integram a União","TER"],["Art. 33, §1º","Podem ser divididos em Municípios","TER"],["Art. 33, §2º","Contas submetidas ao Congresso Nacional, com parecer prévio do TCU","TER"],["Art. 33, §3º","Com mais de 100 mil habitantes, terão órgãos judiciários de 1ª e 2ª instância, MP e defensores federais","TER"]]
+},
+{
+  id:"cf-comp-poderes", nome:"Competências: Congresso, Câmara, Senado e Presidente", ref:"Arts. 49, 51, 52 e 84", ver:"Quem faz o quê",
+  desc:"Diga se cada competência é exclusiva do Congresso Nacional (art. 49), privativa da Câmara (art. 51), privativa do Senado (art. 52) ou privativa do Presidente da República (art. 84).",
+  grupos:[["CN","Congresso Nacional (art. 49)"],["CD","Câmara dos Deputados (art. 51)"],["SF","Senado Federal (art. 52)"],["PR","Presidente da República (art. 84)"]],
+  itens:[
+  ["Art. 49, I","Resolver definitivamente sobre tratados que acarretem encargos gravosos ao patrimônio nacional","CN"],["Art. 49, II","Autorizar o Presidente a declarar guerra e a celebrar a paz","CN"],["Art. 49, III","Autorizar o Presidente e o Vice a se ausentarem do País por mais de 15 dias","CN"],["Art. 49, IV","Aprovar o estado de defesa e a intervenção federal e autorizar o estado de sítio","CN"],["Art. 49, V","Sustar atos normativos do Executivo que exorbitem do poder regulamentar","CN"],["Art. 49, VIII","Fixar os subsídios do Presidente, do Vice e dos Ministros de Estado","CN"],["Art. 49, IX","Julgar anualmente as contas prestadas pelo Presidente da República","CN"],["Art. 49, XIII","Escolher 2/3 dos membros do TCU","CN"],["Art. 49, XV","Autorizar referendo e convocar plebiscito","CN"],["Art. 49, XVII","Aprovar previamente a alienação ou concessão de terras públicas acima de 2.500 hectares","CN"],
+  ["Art. 51, I","Autorizar, por 2/3 dos membros, a instauração de processo contra o Presidente, o Vice e os Ministros","CD"],["Art. 51, II","Tomar as contas do Presidente quando não apresentadas em 60 dias após a abertura da sessão legislativa","CD"],["Art. 64","Casa onde começa a votação dos projetos do Presidente, do STF e dos Tribunais Superiores","CD"],["Art. 61, §2º","Recebe o projeto de iniciativa popular subscrito por 1% do eleitorado nacional","CD"],
+  ["Art. 52, I","Processar e julgar o Presidente e o Vice nos crimes de responsabilidade","SF"],["Art. 52, II","Processar e julgar Ministros do STF, membros do CNJ e do CNMP, o PGR e o AGU nos crimes de responsabilidade","SF"],["Art. 52, III","Aprovar a escolha de magistrados, Ministros do TCU indicados pelo Presidente, diretores do Banco Central e PGR","SF"],["Art. 52, IV","Aprovar, em sessão secreta, a escolha dos chefes de missão diplomática permanente","SF"],["Art. 52, V","Autorizar operações externas de natureza financeira dos entes federativos","SF"],["Art. 52, VI","Fixar limites globais para o montante da dívida consolidada","SF"],["Art. 52, X","Suspender a execução de lei declarada inconstitucional por decisão definitiva do STF","SF"],["Art. 52, XI","Aprovar a exoneração de ofício do PGR antes do fim do mandato","SF"],["Art. 52, XV","Avaliar periodicamente a funcionalidade do Sistema Tributário Nacional","SF"],
+  ["Art. 84, I","Nomear e exonerar os Ministros de Estado","PR"],["Art. 84, IV","Sancionar, promulgar e fazer publicar as leis e expedir decretos para sua fiel execução","PR"],["Art. 84, V","Vetar projetos de lei, total ou parcialmente","PR"],["Art. 84, VI, a","Dispor, por decreto, sobre a organização da administração federal sem aumento de despesa","PR"],["Art. 84, VI, b","Extinguir funções ou cargos públicos, quando vagos","PR"],["Art. 84, VIII","Celebrar tratados internacionais, sujeitos a referendo do Congresso","PR"],["Art. 84, IX","Decretar o estado de defesa e o estado de sítio","PR"],["Art. 84, X","Decretar e executar a intervenção federal","PR"],["Art. 84, XII","Conceder indulto e comutar penas","PR"],["Art. 84, XIII","Exercer o comando supremo das Forças Armadas","PR"],["Art. 84, XXVI","Editar medidas provisórias com força de lei","PR"]]
+},
+{
+  id:"cf-stf-stj", nome:"STF × STJ: competências", ref:"Arts. 102 e 105", ver:"Originária e recursal",
+  desc:"Diga se cada competência é do Supremo Tribunal Federal (art. 102) ou do Superior Tribunal de Justiça (art. 105). Atenção à pegadinha da lei local contestada em face de lei federal (STF desde a EC 45).",
+  grupos:[["STF","Supremo Tribunal Federal (art. 102)"],["STJ","Superior Tribunal de Justiça (art. 105)"]],
+  itens:[
+  ["Art. 102, I, a","Julgar ADI de lei federal ou estadual e ADC de lei federal","STF"],["Art. 102, I, b","Julgar, nas infrações penais comuns, o Presidente, o Vice, os membros do Congresso, seus Ministros e o PGR","STF"],["Art. 102, I, e","Litígio entre Estado estrangeiro ou organismo internacional e a União, Estado, DF ou Território","STF"],["Art. 102, I, f","Causas e conflitos entre a União e os Estados, ou entre uns e outros","STF"],["Art. 102, I, g","Extradição solicitada por Estado estrangeiro","STF"],["Art. 102, I, n","Ação em que todos os membros da magistratura sejam interessados","STF"],["Art. 102, I, q","Mandado de injunção quando a norma faltante for atribuição do Presidente ou do Congresso","STF"],["Art. 102, I, r","Ações contra o CNJ e o CNMP","STF"],["Art. 103-A, §3º","Reclamação contra ato que contrarie súmula vinculante","STF"],["Art. 102, III, a","Recurso extraordinário contra decisão que contraria a Constituição","STF"],["Art. 102, III, d","Recurso extraordinário quando a decisão julgar válida lei local contestada em face de lei federal","STF"],["Art. 102, II, b","Recurso ordinário em caso de crime político","STF"],
+  ["Art. 105, I, a","Julgar, nos crimes comuns, os Governadores dos Estados e do DF","STJ"],["Art. 105, I, a","Julgar desembargadores dos TJs e membros dos TCEs, TRFs, TREs e TRTs nos crimes comuns e de responsabilidade","STJ"],["Art. 105, I, b","Mandado de segurança e habeas data contra ato de Ministro de Estado ou de Comandante das Forças Armadas","STJ"],["Art. 105, I, d","Conflitos de competência entre quaisquer tribunais, ressalvado o STF","STJ"],["Art. 105, I, g","Conflitos de atribuições entre autoridades administrativas e judiciárias da União","STJ"],["Art. 105, I, i","Homologação de sentenças estrangeiras e exequatur às cartas rogatórias","STJ"],["Art. 105, III, a","Recurso especial contra decisão que contraria tratado ou lei federal, ou nega-lhes vigência","STJ"],["Art. 105, III, b","Recurso especial quando a decisão julgar válido ato de governo local contestado em face de lei federal","STJ"],["Art. 105, II, c","Recurso ordinário nas causas entre Estado estrangeiro e Município ou pessoa residente no País","STJ"]]
+},
+{
+  id:"cf-remedios", nome:"Remédios constitucionais", ref:"Art. 5º, LXVIII a LXXIII", ver:"6 ações constitucionais",
+  desc:"Encaixe cada situação ou característica no remédio constitucional correspondente.",
+  grupos:[["HC","Habeas corpus"],["HD","Habeas data"],["MS","Mandado de segurança individual"],["MSC","Mandado de segurança coletivo"],["MI","Mandado de injunção"],["AP","Ação popular"]],
+  itens:[
+  ["Art. 5º, LXVIII","Alguém sofre ou está ameaçado de sofrer violência ou coação em sua liberdade de locomoção","HC"],["CPP, art. 654, §2º","Pode ser concedido de ofício pelo juiz","HC"],["Art. 142, §2º","Não cabe em relação a punições disciplinares militares (quanto ao mérito)","HC"],
+  ["Art. 5º, LXXII, a","Conhecer informações sobre o próprio impetrante em bancos de dados governamentais ou de caráter público","HD"],["Art. 5º, LXXII, b","Retificar dados, quando não se prefira fazê-lo por processo sigiloso","HD"],["Súmula 2 STJ","Exige prova da recusa da informação na via administrativa","HD"],
+  ["Art. 5º, LXIX","Proteger direito líquido e certo não amparado por habeas corpus ou habeas data","MS"],["Lei 12.016, art. 23","Prazo decadencial de 120 dias da ciência do ato","MS"],["Art. 5º, LXIX","Contra ilegalidade ou abuso de poder de autoridade pública ou agente no exercício de atribuições do Poder Público","MS"],
+  ["Art. 5º, LXX, a","Impetrado por partido político com representação no Congresso Nacional","MSC"],["Art. 5º, LXX, b","Impetrado por sindicato, entidade de classe ou associação em funcionamento há pelo menos 1 ano","MSC"],["Súmula 629 STF","Dispensa autorização expressa dos associados","MSC"],
+  ["Art. 5º, LXXI","Falta de norma regulamentadora torna inviável o exercício de direitos e liberdades constitucionais","MI"],["Art. 5º, LXXI","Prerrogativas inerentes à nacionalidade, à soberania e à cidadania inviabilizadas por omissão","MI"],
+  ["Art. 5º, LXXIII","Qualquer cidadão anula ato lesivo ao patrimônio público, à moralidade administrativa ou ao meio ambiente","AP"],["Art. 5º, LXXIII","Autor isento de custas e do ônus da sucumbência, salvo comprovada má-fé","AP"],["Lei 4.717, art. 1º, §3º","Prova da cidadania feita com o título de eleitor","AP"]]
+},
+{
+  id:"cf-quoruns", nome:"Quóruns da Constituição", ref:"Processo legislativo e Judiciário", ver:"Simples · absoluta · 3/5 · 2/3 · 1/3",
+  desc:"Diga qual quórum a Constituição exige para cada deliberação.",
+  grupos:[["MS","Maioria simples (relativa)"],["MA","Maioria absoluta"],["3/5","Três quintos, em dois turnos"],["2/3","Dois terços"],["1/3","Um terço"]],
+  itens:[
+  ["Art. 47","Aprovar lei ordinária","MS"],["Art. 47","Regra geral das deliberações de cada Casa, presente a maioria absoluta dos membros","MS"],["Art. 62","Aprovar a conversão de medida provisória em lei","MS"],
+  ["Art. 69","Aprovar lei complementar","MA"],["Art. 66, §4º","Rejeitar (derrubar) o veto presidencial em sessão conjunta","MA"],["Art. 101, par. único","Senado aprovar a escolha de Ministro do STF","MA"],["Art. 97","Tribunal declarar a inconstitucionalidade de lei (reserva de plenário)","MA"],["Art. 52, XI","Senado aprovar a exoneração de ofício do PGR","MA"],["Art. 55, §2º","Casa decidir a perda do mandato de parlamentar por quebra de decoro","MA"],["Art. 53, §2º","Casa resolver sobre a prisão em flagrante de parlamentar por crime inafiançável","MA"],["Art. 67","Reapresentar, na mesma sessão legislativa, projeto de lei rejeitado","MA"],
+  ["Art. 60, §2º","Aprovar proposta de emenda à Constituição em cada Casa","3/5"],["Art. 5º, §3º","Aprovar tratado de direitos humanos com equivalência de emenda constitucional","3/5"],
+  ["Art. 51, I","Câmara autorizar a instauração de processo contra o Presidente da República","2/3"],["Art. 52, par. único","Senado condenar o Presidente por crime de responsabilidade","2/3"],["Art. 103-A","STF aprovar, revisar ou cancelar súmula vinculante","2/3"],["Art. 102, §3º","STF recusar recurso extraordinário por falta de repercussão geral","2/3"],["Art. 29","Câmara de Vereadores aprovar a lei orgânica municipal","2/3"],["Art. 73, §2º, II","Parcela dos Ministros do TCU escolhida pelo Congresso Nacional","2/3"],
+  ["Art. 60, I","Membros da Câmara ou do Senado necessários para apresentar proposta de emenda","1/3"],["Art. 58, §3º","Assinaturas necessárias para requerer a criação de CPI","1/3"],["Art. 73, §2º, I","Parcela dos Ministros do TCU escolhida pelo Presidente da República","1/3"]]
+},
+
+/* ---------------- DIREITO ADMINISTRATIVO ---------------- */
+{
+  id:"adm-principios", nome:"Princípios da Administração", ref:"Art. 37 da CF · LIMPE e implícitos", ver:"5 expressos + implícitos",
+  desc:"Diga qual princípio fundamenta cada ideia: um dos cinco expressos no art. 37 (LIMPE) ou um princípio implícito/reconhecido pela doutrina.",
+  grupos:[["L","Legalidade"],["I","Impessoalidade"],["M","Moralidade"],["P","Publicidade"],["E","Eficiência"],["IMP","Princípios implícitos"]],
+  itens:[
+  [null,"A Administração só pode agir quando e como a lei autoriza","L"],[null,"Ao contrário do particular, que pode fazer tudo o que a lei não proíbe","L"],[null,"Decretos só podem ser expedidos para a fiel execução da lei","L"],
+  ["Art. 37, §1º","Vedada a promoção pessoal de autoridades na publicidade oficial","I"],[null,"Os atos são imputados ao órgão, não ao agente (teoria do órgão)","I"],[null,"Tratamento isonômico, sem favorecimentos nem perseguições","I"],[null,"Atuação sempre voltada à finalidade pública","I"],
+  [null,"Atuação ética, com probidade, honestidade e boa-fé","M"],["SV 13","Fundamento principal da vedação ao nepotismo","M"],["Art. 5º, LXXIII","Ato lesivo a ele pode ser anulado por ação popular","M"],[null,"A improbidade administrativa é a sua violação qualificada","M"],
+  [null,"Requisito de eficácia dos atos administrativos","P"],[null,"Transparência e divulgação oficial dos atos","P"],[null,"Ressalvado o sigilo imprescindível à segurança da sociedade e do Estado","P"],
+  ["EC 19/1998","Incluído no art. 37 pela reforma administrativa de 1998","E"],["Art. 41, §1º, III","Avaliação periódica de desempenho do servidor estável","E"],[null,"Melhores resultados com menor custo (administração gerencial)","E"],["Art. 37, §8º","Contrato de desempenho para ampliar a autonomia de órgãos e entidades","E"],
+  [null,"Supremacia do interesse público sobre o privado","IMP"],[null,"Indisponibilidade do interesse público","IMP"],["Súmula 473 STF","Autotutela: anular atos ilegais e revogar os inconvenientes","IMP"],[null,"Continuidade do serviço público","IMP"],[null,"Razoabilidade e proporcionalidade","IMP"],[null,"Segurança jurídica e proteção da confiança","IMP"]]
+},
+{
+  id:"adm-organizacao", nome:"Organização administrativa", ref:"Administração direta e indireta", ver:"Órgãos e entidades",
+  desc:"Encaixe cada característica ou exemplo na Administração direta ou na entidade da Administração indireta correspondente.",
+  grupos:[["DIR","Administração direta"],["AUT","Autarquia"],["FUN","Fundação pública"],["EP","Empresa pública"],["SEM","Sociedade de economia mista"]],
+  itens:[
+  [null,"Ministérios e secretarias: órgãos sem personalidade jurídica","DIR"],[null,"União, Estados, DF e Municípios atuando diretamente","DIR"],[null,"Resultado da desconcentração (distribuição interna de competências)","DIR"],
+  ["Art. 37, XIX","Pessoa jurídica de direito público criada diretamente por lei específica","AUT"],[null,"Executa atividade típica de Estado, como o INSS e o Banco Central","AUT"],[null,"Agências reguladoras, como Anatel e Aneel, em regime especial","AUT"],["STF, ADI 1717","Conselhos de fiscalização profissional, como o CREA (exceto a OAB)","AUT"],
+  [null,"Patrimônio personalizado destinado a um fim social, sem fins lucrativos","FUN"],["Art. 37, XIX","Lei complementar define suas áreas de atuação","FUN"],[null,"Exemplos: IBGE e FUNAI","FUN"],[null,"Pode ter personalidade de direito público ou de direito privado","FUN"],
+  [null,"Capital exclusivamente público e qualquer forma societária","EP"],[null,"Exemplos: Caixa Econômica Federal, Correios e BNDES","EP"],["Art. 109, I","Se federal, suas causas são julgadas pela Justiça Federal","EP"],
+  [null,"Obrigatoriamente constituída como sociedade anônima","SEM"],[null,"Maioria do capital votante é do ente público, com participação privada","SEM"],[null,"Exemplos: Banco do Brasil e Petrobras","SEM"],["Súmula 556 STF","Mesmo federal, suas causas são julgadas pela Justiça comum estadual","SEM"]]
+},
+{
+  id:"adm-agentes", nome:"Agentes públicos", ref:"Classificação doutrinária", ver:"5 espécies",
+  desc:"Classifique cada exemplo ou característica na espécie de agente público.",
+  grupos:[["POL","Agentes políticos"],["EST","Servidores estatutários"],["EMP","Empregados públicos"],["TMP","Temporários"],["PAR","Particulares em colaboração"]],
+  itens:[
+  [null,"Presidente, Governadores, Prefeitos e seus Ministros e Secretários","POL"],[null,"Senadores, Deputados e Vereadores","POL"],[null,"Exercem atribuições previstas diretamente na Constituição, com mandato ou investidura política","POL"],
+  [null,"Ocupam cargo público e são regidos por estatuto, como a Lei 8.112","EST"],["Art. 41","Adquirem estabilidade após 3 anos de efetivo exercício e avaliação especial","EST"],[null,"Vínculo legal, que pode ser alterado unilateralmente pela lei","EST"],
+  [null,"Ocupam emprego público e são regidos pela CLT","EMP"],[null,"Predominam nas empresas públicas e sociedades de economia mista","EMP"],
+  ["Art. 37, IX","Contratados por tempo determinado para necessidade temporária de excepcional interesse público","TMP"],[null,"Exercem função pública sem cargo nem emprego, selecionados por processo simplificado","TMP"],
+  [null,"Jurados e mesários convocados (agentes honoríficos)","PAR"],["Art. 236","Notários e registradores, por delegação do Poder Público","PAR"],[null,"Leiloeiros e tradutores juramentados","PAR"],[null,"Particular que assume função pública em situação de emergência (gestor de negócios)","PAR"]]
+},
+{
+  id:"adm-poderes", nome:"Poderes administrativos", ref:"Hierárquico · disciplinar · regulamentar · polícia", ver:"Situação → poder",
+  desc:"Diga qual poder administrativo a Administração exerce em cada situação.",
+  grupos:[["HIE","Poder hierárquico"],["DIS","Poder disciplinar"],["REG","Poder regulamentar (normativo)"],["POL","Poder de polícia"]],
+  itens:[
+  [null,"Dar ordens e fiscalizar a atuação dos subordinados","HIE"],[null,"Delegar e avocar competências","HIE"],[null,"Rever, de ofício, os atos dos subordinados","HIE"],
+  [null,"Aplicar penalidade a servidor após processo administrativo disciplinar","DIS"],[null,"Punir empresa contratada pela inexecução do contrato administrativo","DIS"],[null,"Alcança quem tem vínculo especial com a Administração, como servidores e contratados","DIS"],
+  ["Art. 84, IV","Expedir decretos e regulamentos para a fiel execução das leis","REG"],["Art. 84, VI","Decreto autônomo sobre organização da administração federal, sem aumento de despesa","REG"],["Art. 49, V","Se exorbitar, pode ser sustado pelo Congresso Nacional","REG"],
+  [null,"Interditar restaurante por falta de higiene","POL"],[null,"Aplicar multa de trânsito a motorista","POL"],[null,"Ciclo: ordem, consentimento, fiscalização e sanção","POL"],["CTN, art. 78","Limita direitos, interesses e liberdades individuais em favor do interesse público","POL"],["CTN, art. 77","Seu exercício é fato gerador de taxa","POL"]]
+},
+{
+  id:"adm-atos-elementos", nome:"Atos: elementos (requisitos)", ref:"Lei 4.717/65, art. 2º", ver:"COM-FI-FOR-M-OB",
+  desc:"Encaixe cada característica ou vício no elemento do ato administrativo: competência, finalidade, forma, motivo ou objeto.",
+  grupos:[["COM","Competência (sujeito)"],["FIN","Finalidade"],["FOR","Forma"],["MOT","Motivo"],["OBJ","Objeto (conteúdo)"]],
+  itens:[
+  [null,"Poder atribuído por lei ao agente para praticar o ato","COM"],["Lei 9.784, art. 11","É irrenunciável, mas admite delegação e avocação","COM"],[null,"Excesso de poder: agente vai além do que a lei lhe permite","COM"],[null,"Vício sanável por convalidação, desde que não seja exclusivo","COM"],
+  [null,"Desvio de poder: ato praticado para fim diverso do previsto em lei","FIN"],[null,"Em sentido amplo, é sempre o interesse público","FIN"],[null,"Remoção de servidor usada como punição disfarçada","FIN"],
+  [null,"Modo de exteriorização do ato, em regra escrito","FOR"],[null,"A motivação (exposição dos motivos) integra este elemento","FOR"],[null,"Vício sanável quando não for essencial à validade do ato","FOR"],
+  [null,"Situação de fato e de direito que leva à prática do ato","MOT"],[null,"Teoria dos motivos determinantes: motivo falso invalida o ato","MOT"],[null,"Ex.: a infração cometida pelo servidor, que justifica a punição","MOT"],
+  [null,"Efeito jurídico imediato que o ato produz","OBJ"],[null,"Deve ser lícito, possível, certo e moral","OBJ"],[null,"Ex.: a própria suspensão aplicada ao servidor","OBJ"]]
+},
+{
+  id:"adm-atos-atributos", nome:"Atos: atributos", ref:"PATI", ver:"Presunção · autoexecutoriedade · tipicidade · imperatividade",
+  desc:"Encaixe cada característica no atributo do ato administrativo.",
+  grupos:[["P","Presunção de legitimidade e veracidade"],["A","Autoexecutoriedade"],["T","Tipicidade"],["I","Imperatividade"]],
+  itens:[
+  [null,"Inverte o ônus da prova: cabe ao administrado provar o vício","P"],[null,"Presente em todos os atos administrativos","P"],[null,"Permite que o ato produza efeitos até ser declarado inválido","P"],[null,"Presume-se que os fatos alegados pela Administração são verdadeiros","P"],
+  [null,"Executar o ato sem prévia ordem judicial, como demolir prédio que ameaça ruir","A"],[null,"Não existe na cobrança de multa, que depende de execução fiscal","A"],[null,"Desdobra-se em exigibilidade e executoriedade","A"],[null,"Apreender mercadoria estragada à venda","A"],
+  [null,"O ato deve corresponder a figuras previamente definidas em lei","T"],[null,"Impede a prática de atos inominados","T"],
+  [null,"Impõe obrigações a terceiros independentemente de concordância (poder extroverso)","I"],[null,"Não existe em atos negociais e enunciativos, como licença e certidão","I"],[null,"Ex.: ordem para o particular desocupar área pública","I"]]
+},
+{
+  id:"adm-atos-especies", nome:"Atos: espécies", ref:"Classificação de Hely Lopes Meirelles", ver:"5 espécies",
+  desc:"Encaixe cada ato na sua espécie: normativo, ordinatório, negocial, enunciativo ou punitivo.",
+  grupos:[["NOR","Normativos"],["ORD","Ordinatórios"],["NEG","Negociais"],["ENU","Enunciativos"],["PUN","Punitivos"]],
+  itens:[
+  [null,"Decreto regulamentar","NOR"],[null,"Regimento","NOR"],[null,"Resolução","NOR"],[null,"Deliberação","NOR"],[null,"Instrução normativa","NOR"],
+  [null,"Portaria","ORD"],[null,"Circular","ORD"],[null,"Ordem de serviço","ORD"],[null,"Aviso","ORD"],[null,"Ofício","ORD"],[null,"Despacho","ORD"],
+  [null,"Licença","NEG"],[null,"Autorização","NEG"],[null,"Permissão","NEG"],[null,"Admissão","NEG"],[null,"Aprovação, visto e homologação","NEG"],[null,"Dispensa","NEG"],
+  [null,"Certidão","ENU"],[null,"Atestado","ENU"],[null,"Parecer","ENU"],[null,"Apostila","ENU"],
+  [null,"Multa","PUN"],[null,"Interdição de atividade","PUN"],[null,"Destruição de coisas","PUN"]]
+},
+{
+  id:"adm-atos-extincao", nome:"Atos: extinção", ref:"Anulação · revogação · cassação · caducidade · contraposição", ver:"Situação → forma de extinção",
+  desc:"Diga qual forma de extinção do ato administrativo corresponde a cada situação.",
+  grupos:[["ANU","Anulação"],["REV","Revogação"],["CAS","Cassação"],["CAD","Caducidade"],["CON","Contraposição"]],
+  itens:[
+  [null,"Retira ato ilegal, com efeitos retroativos (ex tunc)","ANU"],["Súmula 473 STF","Pode ser feita pela própria Administração ou pelo Judiciário","ANU"],["Lei 9.784, art. 54","Decai em 5 anos para atos favoráveis ao destinatário, salvo má-fé","ANU"],
+  [null,"Retira ato válido por conveniência e oportunidade","REV"],[null,"Efeitos prospectivos (ex nunc), respeitados os direitos adquiridos","REV"],[null,"Não alcança atos vinculados nem os que já exauriram seus efeitos","REV"],[null,"Só a Administração pode fazer, no exercício da função administrativa","REV"],
+  [null,"O beneficiário deixa de cumprir as condições para continuar usufruindo do ato","CAS"],[null,"Licença de funcionamento retirada porque o hotel passou a explorar jogo ilegal","CAS"],
+  [null,"Norma superveniente torna inadmissível a situação antes permitida","CAD"],[null,"Permissão de uso perde efeito porque nova lei de zoneamento proíbe a atividade","CAD"],
+  [null,"Ato posterior, com efeitos opostos, extingue o anterior","CON"],[null,"A exoneração extingue os efeitos da nomeação","CON"]]
+},
+{
+  id:"adm-resp-civil", nome:"Responsabilidade civil do Estado", ref:"Art. 37, §6º, da CF", ver:"Teorias, excludentes e jurisprudência",
+  desc:"Encaixe cada situação na teoria ou regra de responsabilidade civil do Estado.",
+  grupos:[["OBJ","Objetiva: risco administrativo"],["SUB","Subjetiva: culpa do serviço ou do agente"],["RI","Risco integral"],["EXC","Excludentes e atenuantes"],["HIS","Teorias superadas"]],
+  itens:[
+  ["Art. 37, §6º","Pessoas de direito público e de direito privado prestadoras de serviço público respondem pelos danos de seus agentes","OBJ"],[null,"Basta provar conduta, dano e nexo causal, sem discutir dolo ou culpa","OBJ"],["STF, RE 591.874","Concessionária responde também perante terceiros não usuários do serviço","OBJ"],["STF, Tema 592","Morte de detento sob custódia do Estado","OBJ"],["STF, Tema 940","Vítima deve acionar o Estado, não o agente diretamente (dupla garantia)","OBJ"],
+  [null,"Omissão genérica do Estado, que exige provar falha do serviço (corrente tradicional)","SUB"],["Art. 37, §6º","Ação regressiva contra o agente que agiu com dolo ou culpa","SUB"],[null,"Culpa anônima (faute du service): o serviço não funcionou, funcionou mal ou atrasou","SUB"],
+  ["Art. 21, XXIII, d","Danos nucleares, segundo a doutrina majoritária","RI"],[null,"Não admite nenhuma excludente de responsabilidade","RI"],["Lei 10.744/2003","Atentados terroristas contra aeronaves de matrícula brasileira","RI"],["STJ","Dano ambiental","RI"],
+  [null,"Culpa exclusiva da vítima","EXC"],[null,"Caso fortuito ou força maior","EXC"],[null,"Fato exclusivo de terceiro","EXC"],[null,"Culpa concorrente da vítima, que reduz a indenização","EXC"],
+  [null,"Irresponsabilidade do Estado: “o rei não erra”","HIS"],[null,"Teoria civilista: distinção entre atos de império e atos de gestão","HIS"]]
+},
+
+/* ---------------- LEIS ---------------- */
+{
+  id:"lgpd-dados", nome:"LGPD: tipos de dados", ref:"Lei 13.709/2018, art. 5º", ver:"Pessoal · sensível · anonimizado",
+  desc:"Diga se cada informação é dado pessoal comum, dado pessoal sensível ou dado anonimizado. Atenção: dado financeiro não é sensível na LGPD.",
+  grupos:[["DP","Dado pessoal"],["DS","Dado pessoal sensível"],["AN","Dado anonimizado"]],
+  itens:[
+  [null,"Nome completo","DP"],[null,"Número do CPF","DP"],[null,"E-mail pessoal","DP"],[null,"Localização do celular de uma pessoa identificável","DP"],[null,"Renda mensal e dados bancários","DP"],[null,"Informação relacionada a pessoa natural identificada ou identificável","DP"],
+  [null,"Origem racial ou étnica","DS"],[null,"Convicção religiosa","DS"],[null,"Opinião política","DS"],[null,"Filiação a sindicato ou a organização religiosa, filosófica ou política","DS"],[null,"Dado referente à saúde ou à vida sexual","DS"],[null,"Dado genético ou biométrico","DS"],
+  [null,"Não permite identificar o titular por meios técnicos razoáveis","AN"],["Art. 12","Não é considerado dado pessoal, salvo se a anonimização puder ser revertida","AN"],[null,"Estatística de atendimentos sem qualquer vínculo com os pacientes","AN"]]
+},
+{
+  id:"lgpd-agentes", nome:"LGPD: agentes e ANPD", ref:"Lei 13.709/2018", ver:"Quem é quem no tratamento",
+  desc:"Encaixe cada papel ou responsabilidade no titular, no controlador, no operador, no encarregado ou na ANPD.",
+  grupos:[["TIT","Titular"],["CON","Controlador"],["OPE","Operador"],["ENC","Encarregado (DPO)"],["ANPD","Autoridade Nacional (ANPD)"]],
+  itens:[
+  ["Art. 5º, V","Pessoa natural a quem se referem os dados pessoais","TIT"],["Art. 18","Pode pedir confirmação, acesso, correção, portabilidade e eliminação dos dados","TIT"],["Art. 8º, §5º","Pode revogar o consentimento a qualquer momento","TIT"],
+  ["Art. 5º, VI","A ele competem as decisões sobre o tratamento de dados pessoais","CON"],["Art. 38","Pode ter de elaborar o relatório de impacto à proteção de dados","CON"],["Art. 48","Comunica à ANPD e ao titular incidente de segurança que possa causar risco relevante","CON"],["Art. 41","Indica o encarregado pelo tratamento","CON"],
+  ["Art. 5º, VII","Realiza o tratamento em nome do controlador","OPE"],["Art. 39","Deve seguir as instruções fornecidas pelo controlador","OPE"],["Art. 42, §1º, I","Responde solidariamente se descumprir a lei ou as instruções lícitas do controlador","OPE"],
+  ["Art. 5º, VIII","Canal de comunicação entre controlador, titulares e ANPD","ENC"],["Art. 41, §2º","Aceita reclamações dos titulares e orienta os funcionários sobre boas práticas","ENC"],
+  ["Art. 55-J","Fiscaliza e aplica sanções administrativas","ANPD"],["Art. 55-A","Autarquia de natureza especial, com autonomia técnica e decisória","ANPD"],["Art. 55-J","Edita regulamentos e procedimentos sobre proteção de dados pessoais","ANPD"]]
+},
+{
+  id:"lgpd-principios", nome:"LGPD: princípios", ref:"Lei 13.709/2018, art. 6º", ver:"10 princípios + boa-fé",
+  desc:"Encaixe cada definição no princípio do art. 6º da LGPD.",
+  grupos:[["FIN","Finalidade"],["ADE","Adequação"],["NEC","Necessidade"],["LIV","Livre acesso"],["QUA","Qualidade dos dados"],["TRA","Transparência"],["SEG","Segurança"],["PRE","Prevenção"],["NDI","Não discriminação"],["RES","Responsabilização e prestação de contas"]],
+  itens:[
+  ["Art. 6º, I","Propósitos legítimos, específicos, explícitos e informados ao titular","FIN"],["Art. 6º, I","Sem tratamento posterior incompatível com os propósitos informados","FIN"],
+  ["Art. 6º, II","Compatibilidade do tratamento com as finalidades informadas, conforme o contexto","ADE"],
+  ["Art. 6º, III","Limitação do tratamento ao mínimo necessário para suas finalidades","NEC"],["Art. 6º, III","Dados pertinentes, proporcionais e não excessivos","NEC"],
+  ["Art. 6º, IV","Consulta facilitada e gratuita sobre a forma e a duração do tratamento","LIV"],["Art. 6º, IV","Consulta sobre a integralidade dos dados pessoais","LIV"],
+  ["Art. 6º, V","Exatidão, clareza, relevância e atualização dos dados","QUA"],
+  ["Art. 6º, VI","Informações claras, precisas e facilmente acessíveis sobre o tratamento e os agentes","TRA"],
+  ["Art. 6º, VII","Medidas técnicas e administrativas contra acessos não autorizados e situações acidentais ou ilícitas","SEG"],
+  ["Art. 6º, VIII","Medidas para evitar a ocorrência de danos em virtude do tratamento","PRE"],
+  ["Art. 6º, IX","Impossibilidade de tratamento para fins discriminatórios ilícitos ou abusivos","NDI"],
+  ["Art. 6º, X","Demonstrar a adoção de medidas eficazes de cumprimento das normas","RES"],["Art. 6º, X","Comprovar a eficácia dessas medidas","RES"]]
+},
+{
+  id:"lgpd-bases", nome:"LGPD: bases legais", ref:"Lei 13.709/2018, arts. 7º e 11", ver:"Dados comuns × sensíveis",
+  desc:"Diga se cada hipótese autoriza o tratamento de dados comuns e sensíveis (arts. 7º e 11), só de dados comuns (art. 7º) ou só de dados sensíveis (art. 11).",
+  grupos:[["AMB","Dados comuns e sensíveis (arts. 7º e 11)"],["A7","Só dados comuns (art. 7º)"],["A11","Só dados sensíveis (art. 11)"]],
+  itens:[
+  ["Arts. 7º, II · 11, II, a","Cumprimento de obrigação legal ou regulatória","AMB"],["Arts. 7º, III · 11, II, b","Execução de políticas públicas pela administração pública","AMB"],["Arts. 7º, IV · 11, II, c","Estudos por órgão de pesquisa, com anonimização sempre que possível","AMB"],["Arts. 7º, VI · 11, II, d","Exercício regular de direitos em processo judicial, administrativo ou arbitral","AMB"],["Arts. 7º, VII · 11, II, e","Proteção da vida ou da incolumidade física do titular ou de terceiro","AMB"],["Arts. 7º, VIII · 11, II, f","Tutela da saúde, por profissionais de saúde, serviços de saúde ou autoridade sanitária","AMB"],
+  ["Art. 7º, V","Execução de contrato ou de procedimentos preliminares a pedido do titular","A7"],["Art. 7º, IX","Legítimo interesse do controlador ou de terceiro","A7"],["Art. 7º, X","Proteção do crédito","A7"],
+  ["Art. 11, II, g","Prevenção à fraude e segurança do titular na identificação e autenticação de cadastro eletrônico","A11"],["Art. 11, I","Consentimento de forma específica e destacada, para finalidades específicas","A11"]]
+},
+{
+  id:"lai-sigilo", nome:"LAI: graus de sigilo", ref:"Lei 12.527/2011, arts. 24, 27 e 31", ver:"Prazos e autoridades",
+  desc:"Encaixe cada prazo, autoridade ou regra no grau de sigilo correspondente, ou na proteção da informação pessoal.",
+  grupos:[["U","Ultrassecreta"],["S","Secreta"],["R","Reservada"],["PES","Informação pessoal"]],
+  itens:[
+  ["Art. 24, §1º, I","Prazo máximo de 25 anos","U"],["Art. 35, §1º, III e §2º","Pode ter o prazo prorrogado uma única vez","U"],["Art. 27, I, a","Grau máximo que pode ser atribuído pelo Presidente e pelos Ministros de Estado","U"],["Art. 27, I, d","Grau máximo atribuível pelos Comandantes da Marinha, do Exército e da Aeronáutica","U"],
+  ["Art. 24, §1º, II","Prazo máximo de 15 anos","S"],["Art. 27, II","Grau máximo atribuível por titulares de autarquias, fundações, empresas públicas e SEM","S"],
+  ["Art. 24, §1º, III","Prazo máximo de 5 anos","R"],["Art. 27, III","Grau máximo atribuível por ocupantes de cargo de direção nível DAS 101.5 ou superior","R"],["Art. 24, §2º","Informações que ponham em risco a segurança do Presidente, do Vice e de suas famílias, até o fim do mandato","R"],
+  ["Art. 31, §1º, I","Acesso restrito por até 100 anos, independentemente de classificação","PES"],["Art. 31","Relativa à intimidade, vida privada, honra e imagem","PES"],["Art. 31, §1º, II","Pode ser divulgada a terceiros com consentimento expresso da pessoa","PES"]]
+},
+{
+  id:"lai-transparencia", nome:"LAI: transparência e acesso", ref:"Lei 12.527/2011", ver:"Ativa · passiva · vedações",
+  desc:"Diga se cada regra é de transparência ativa (divulgar sem pedido), de transparência passiva (pedido de acesso) ou uma vedação/garantia da LAI.",
+  grupos:[["ATI","Transparência ativa"],["PAS","Transparência passiva (pedido de acesso)"],["VED","Vedações e garantias"]],
+  itens:[
+  ["Art. 8º","Divulgar, independentemente de requerimento, informações de interesse coletivo","ATI"],["Art. 8º, §1º, I","Registro das competências, da estrutura organizacional e dos horários de atendimento","ATI"],["Art. 8º, §1º, II","Registros de repasses ou transferências de recursos financeiros","ATI"],["Art. 8º, §1º, IV","Informações sobre licitações, inclusive editais e resultados, e contratos","ATI"],["Art. 8º, §1º, VI","Respostas a perguntas mais frequentes da sociedade","ATI"],["Art. 8º, §2º","Divulgação obrigatória em sítios oficiais na internet","ATI"],
+  ["Art. 10","Qualquer interessado pode pedir, por qualquer meio legítimo, com sua identificação","PAS"],["Art. 11, §1º","Resposta em até 20 dias, prorrogáveis por mais 10 com justificativa","PAS"],["Art. 12","Serviço gratuito, salvo o custo de reprodução de documentos","PAS"],["Art. 15","Recurso contra a negativa em 10 dias, decidido pela autoridade superior em 5 dias","PAS"],["Art. 9º, I","Atendimento pelo Serviço de Informações ao Cidadão (SIC)","PAS"],
+  ["Art. 10, §3º","É vedado exigir os motivos do pedido de acesso","VED"],["Art. 21","Não pode ser negado acesso a informação necessária à tutela de direitos fundamentais","VED"],["Art. 21, par. único","Informações sobre violação de direitos humanos por agentes públicos não podem ser restringidas","VED"],["Art. 10, §1º","A identificação do requerente não pode conter exigências que inviabilizem o pedido","VED"]]
+},
+{
+  id:"lei9784-prazos", nome:"Lei 9.784: prazos", ref:"Processo administrativo federal", ver:"Quantos dias?",
+  desc:"Diga qual é o prazo (ou número) previsto na Lei 9.784/1999 para cada situação.",
+  grupos:[["3","Três (dias úteis ou instâncias)"],["5D","5 dias"],["10D","10 dias"],["15D","15 dias"],["30D","30 dias"],["5A","5 anos"]],
+  itens:[
+  ["Art. 26, §2º","Antecedência mínima da intimação para comparecimento, em dias úteis","3"],["Art. 41","Antecedência mínima da intimação sobre prova ou diligência, em dias úteis","3"],["Art. 57","Número máximo de instâncias administrativas do recurso, salvo lei diversa","3"],
+  ["Art. 24","Prazo geral para atos do órgão e dos interessados, sem disposição específica (prorrogável até o dobro)","5D"],["Art. 56, §1º","Prazo para a autoridade reconsiderar a decisão antes de enviar o recurso à superior","5D"],["Art. 62","Prazo, em dias úteis, para os demais interessados apresentarem alegações sobre o recurso","5D"],
+  ["Art. 59","Prazo para interpor recurso administrativo, contado da ciência ou divulgação da decisão","10D"],["Art. 44","Prazo máximo para alegações finais após o encerramento da instrução","10D"],
+  ["Art. 42","Prazo para o órgão consultivo emitir parecer obrigatório, salvo norma especial","15D"],
+  ["Art. 49","Prazo para decidir após concluída a instrução, prorrogável por igual período","30D"],["Art. 59, §1º","Prazo para decidir o recurso a partir do recebimento dos autos, prorrogável por igual período","30D"],
+  ["Art. 54","Prazo decadencial para anular atos favoráveis aos destinatários, salvo má-fé","5A"]]
+},
+{
+  id:"lei8112-provimento", nome:"Lei 8.112: formas de provimento", ref:"Arts. 8º a 30", ver:"7 formas de provimento",
+  desc:"Encaixe cada situação na forma de provimento de cargo público da Lei 8.112/1990. Ascensão e transferência foram retiradas do ordenamento.",
+  grupos:[["NOM","Nomeação"],["PRO","Promoção"],["REA","Readaptação"],["REV","Reversão"],["APR","Aproveitamento"],["REI","Reintegração"],["REC","Recondução"]],
+  itens:[
+  ["Art. 9º","Única forma de provimento originário","NOM"],["Art. 10","Para cargo efetivo, depende de prévia aprovação em concurso público","NOM"],["Art. 9º, II","Para cargo em comissão, independe de concurso público","NOM"],
+  ["Art. 8º, II","Ascensão do servidor na carreira","PRO"],
+  ["Art. 24","Investidura em cargo compatível com limitação física ou mental verificada em inspeção médica","REA"],
+  ["Art. 25, I","Retorno do aposentado por invalidez quando junta médica declara insubsistentes os motivos","REV"],["Art. 25, II","Retorno do aposentado voluntário, no interesse da Administração e a pedido","REV"],
+  ["Art. 30","Retorno à atividade do servidor em disponibilidade","APR"],["Art. 30","Obrigatório em cargo de atribuições e vencimentos compatíveis com o anterior","APR"],
+  ["Art. 28","Reinvestidura do estável quando invalidada sua demissão, com ressarcimento das vantagens","REI"],
+  ["Art. 29, I","Retorno do estável ao cargo anterior por inabilitação em estágio probatório de outro cargo","REC"],["Art. 29, II","Retorno do estável ao cargo anterior porque o antigo ocupante foi reintegrado","REC"]]
+},
+{
+  id:"lei8112-penalidades", nome:"Lei 8.112: penalidades", ref:"Arts. 117 e 127 a 135", ver:"Conduta → penalidade",
+  desc:"Diga qual penalidade disciplinar a Lei 8.112/1990 prevê para cada conduta.",
+  grupos:[["ADV","Advertência"],["SUS","Suspensão"],["DEM","Demissão"],["CAS","Cassação de aposentadoria ou disponibilidade"],["DES","Destituição de cargo em comissão"]],
+  itens:[
+  ["Art. 117, I","Ausentar-se do serviço durante o expediente sem autorização do chefe imediato","ADV"],["Art. 117, II","Retirar, sem anuência, documento ou objeto da repartição","ADV"],["Art. 117, III","Recusar fé a documentos públicos","ADV"],["Art. 117, IV","Opor resistência injustificada ao andamento de processo ou serviço","ADV"],["Art. 117, V","Promover manifestação de apreço ou desapreço no recinto da repartição","ADV"],["Art. 117, VIII","Manter sob chefia imediata cônjuge, companheiro ou parente até o 2º grau","ADV"],
+  ["Art. 130","Reincidência em falta punida com advertência","SUS"],["Art. 130, §1º","Recusar-se, sem justificativa, a inspeção médica determinada (até 15 dias)","SUS"],["Art. 117, XVII","Cometer a outro servidor atribuições estranhas ao cargo, salvo emergência","SUS"],["Art. 117, XVIII","Exercer atividades incompatíveis com o cargo ou com o horário de trabalho","SUS"],
+  ["Art. 138","Abandono de cargo: ausência intencional por mais de 30 dias consecutivos","DEM"],["Art. 139","Inassiduidade habitual: 60 dias de falta interpolados em 12 meses","DEM"],["Art. 117, IX","Valer-se do cargo para obter proveito pessoal ou de outrem","DEM"],["Art. 117, XII","Receber propina, comissão ou presente em razão de suas atribuições","DEM"],["Art. 132, VII","Ofensa física em serviço, salvo em legítima defesa","DEM"],["Art. 132, XII","Acumulação ilegal de cargos, empregos ou funções públicas","DEM"],["Art. 117, XV","Proceder de forma desidiosa","DEM"],
+  ["Art. 134","Inativo que praticou, quando em atividade, falta punível com demissão","CAS"],
+  ["Art. 135","Ocupante apenas de cargo em comissão que comete infração sujeita a suspensão ou demissão","DES"]]
+},
+{
+  id:"lei14133-modalidades", nome:"Lei 14.133: modalidades", ref:"Nova Lei de Licitações, art. 28", ver:"5 modalidades + extintas",
+  desc:"Encaixe cada característica na modalidade de licitação da Lei 14.133/2021, ou indique se a modalidade foi extinta.",
+  grupos:[["PRE","Pregão"],["CON","Concorrência"],["CUR","Concurso"],["LEI","Leilão"],["DIA","Diálogo competitivo"],["EXT","Extintas pela nova lei"]],
+  itens:[
+  ["Art. 6º, XLI","Obrigatório para aquisição de bens e serviços comuns","PRE"],["Art. 6º, XLI","Critério de julgamento de menor preço ou de maior desconto","PRE"],["Art. 29, par. único","Não se aplica a serviços técnicos especializados de natureza intelectual","PRE"],
+  ["Art. 6º, XXXVIII","Bens e serviços especiais e obras e serviços comuns e especiais de engenharia","CON"],["Art. 6º, XXXVIII","Admite melhor técnica, técnica e preço e maior retorno econômico, além de menor preço","CON"],
+  ["Art. 6º, XXXIX","Escolha de trabalho técnico, científico ou artístico","CUR"],["Art. 6º, XXXIX","Critério de melhor técnica ou conteúdo artístico, com prêmio ou remuneração ao vencedor","CUR"],
+  ["Art. 6º, XL","Alienação de imóveis ou de bens móveis inservíveis ou legalmente apreendidos","LEI"],["Art. 6º, XL","Critério de julgamento de maior lance","LEI"],
+  ["Art. 6º, XLII","Diálogos com licitantes previamente selecionados para desenvolver alternativas","DIA"],["Art. 32","Indicado para inovação tecnológica, quando a Administração não consegue definir a solução sozinha","DIA"],["Lei 8.987, art. 2º, II","Também pode ser usado em concessões de serviço público","DIA"],
+  [null,"Convite","EXT"],[null,"Tomada de preços","EXT"],[null,"RDC: Regime Diferenciado de Contratações","EXT"]]
+},
+{
+  id:"lei14133-direta", nome:"Lei 14.133: contratação direta", ref:"Arts. 74 a 76", ver:"Inexigível · dispensável · dispensada",
+  desc:"Diga se cada hipótese é de inexigibilidade (art. 74, competição inviável), licitação dispensável (art. 75) ou licitação dispensada (art. 76, alienações).",
+  grupos:[["INE","Inexigibilidade (art. 74)"],["DVL","Dispensável (art. 75)"],["DDA","Dispensada (art. 76)"]],
+  itens:[
+  ["Art. 74, I","Fornecedor exclusivo, vedada a preferência por marca","INE"],["Art. 74, II","Profissional do setor artístico consagrado pela crítica ou pela opinião pública","INE"],["Art. 74, III","Serviço técnico especializado intelectual com profissional de notória especialização","INE"],["Art. 74, IV","Credenciamento","INE"],["Art. 74, V","Aquisição ou locação de imóvel cujas instalações e localização tornem necessária sua escolha","INE"],
+  ["Art. 75, I e II","Contratação de pequeno valor (valores atualizados anualmente)","DVL"],["Art. 75, III","Licitação deserta ou fracassada há menos de 1 ano, mantidas as condições do edital","DVL"],["Art. 75, VII","Guerra, estado de defesa, estado de sítio, intervenção federal ou grave perturbação da ordem","DVL"],["Art. 75, VIII","Emergência ou calamidade pública, com contrato de até 1 ano, vedada a prorrogação","DVL"],["Art. 75, IV, j","Coleta de resíduos recicláveis por associações ou cooperativas de catadores de baixa renda","DVL"],["Art. 75, XV","Instituição brasileira de pesquisa, ensino ou desenvolvimento institucional, sem fins lucrativos","DVL"],
+  ["Art. 76, I, a","Dação em pagamento de imóvel","DDA"],["Art. 76, I, b","Doação de imóvel a outro órgão ou entidade da Administração Pública","DDA"],["Art. 76, I, c","Permuta de imóvel por outro que atenda aos requisitos legais","DDA"],["Art. 76, II, d","Venda de ações negociadas em bolsa","DDA"]]
+},
+{
+  id:"lei8429", nome:"Lei 8.429: improbidade", ref:"Com a Lei 14.230/2021", ver:"Arts. 9º, 10 e 11",
+  desc:"Diga se cada conduta é ato de improbidade que importa enriquecimento ilícito (art. 9º), que causa lesão ao erário (art. 10) ou que atenta contra os princípios da Administração (art. 11). Desde 2021, todas exigem dolo e o rol do art. 11 é taxativo.",
+  grupos:[["ENR","Enriquecimento ilícito (art. 9º)"],["ERA","Lesão ao erário (art. 10)"],["PRI","Atentado aos princípios (art. 11)"]],
+  itens:[
+  ["Art. 9º, I","Receber comissão, percentagem ou presente de quem tenha interesse em ação ou omissão do agente","ENR"],["Art. 9º, IV","Usar em obra particular veículos, máquinas ou o trabalho de servidores da entidade","ENR"],["Art. 9º, V","Receber vantagem para tolerar jogo de azar, contrabando, narcotráfico ou usura","ENR"],["Art. 9º, VII","Adquirir bens de valor desproporcional à evolução do patrimônio ou à renda","ENR"],["Art. 9º, XII","Usar, em proveito próprio, bens ou valores do acervo patrimonial da entidade","ENR"],
+  ["Art. 10, IV","Permitir a alienação, permuta ou locação de bem público por preço inferior ao de mercado","ERA"],["Art. 10, VI","Realizar operação financeira sem observar as normas ou aceitar garantia insuficiente","ERA"],["Art. 10, VII","Conceder benefício administrativo ou fiscal sem observar as formalidades legais","ERA"],["Art. 10, VIII","Frustrar a licitude de licitação ou dispensá-la indevidamente, com perda patrimonial efetiva","ERA"],["Art. 10, IX","Ordenar ou permitir despesas não autorizadas em lei ou regulamento","ERA"],["Art. 10, X","Agir ilicitamente na arrecadação de tributo ou na conservação do patrimônio público","ERA"],
+  ["Art. 11, III","Revelar fato sigiloso conhecido em razão das atribuições, beneficiando alguém com informação privilegiada","PRI"],["Art. 11, IV","Negar publicidade aos atos oficiais, fora das hipóteses de sigilo","PRI"],["Art. 11, V","Frustrar, em ofensa à imparcialidade, o caráter concorrencial de concurso público ou licitação","PRI"],["Art. 11, VI","Deixar de prestar contas, podendo fazê-lo, para ocultar irregularidades","PRI"],["Art. 11, XI","Nepotismo: nomear cônjuge, companheiro ou parente até o 3º grau","PRI"],["Art. 11, XII","Fazer publicidade oficial com promoção pessoal, contrariando o art. 37, §1º, da CF","PRI"]]
+}
+];
+
+/* Blocos e seções do menu */
+const BLOCOS = [
+  { id:"cf", nome:"Constituição Federal de 1988", sig:"CF/88", desc:"Títulos, capítulos e artigos; competências da União, dos entes e dos Poderes; remédios constitucionais e quóruns.",
+    secoes:[
+      ["Estrutura: títulos, capítulos e artigos",["cf-titulos","cf-principios","cf-titulo2","cf-titulo3","cf-titulo4"]],
+      ["Competências",["cf-comp-uniao","cf-comp-entes","cf-comp-poderes","cf-stf-stj"]],
+      ["Garantias e processo legislativo",["cf-remedios","cf-quoruns"]]]},
+  { id:"adm", nome:"Direito Administrativo", sig:"ADM", desc:"Princípios, organização administrativa, agentes, poderes, atos administrativos e responsabilidade civil do Estado.",
+    secoes:[
+      ["Fundamentos e organização",["adm-principios","adm-organizacao","adm-agentes","adm-poderes"]],
+      ["Atos administrativos",["adm-atos-elementos","adm-atos-atributos","adm-atos-especies","adm-atos-extincao"]],
+      ["Responsabilidade civil do Estado",["adm-resp-civil"]]]},
+  { id:"leis", nome:"Leis", sig:"LEIS", desc:"LGPD, LAI, processo administrativo (9.784), servidores federais (8.112), licitações (14.133) e improbidade (8.429).",
+    secoes:[
+      ["LGPD · Lei 13.709/2018",["lgpd-dados","lgpd-agentes","lgpd-principios","lgpd-bases"]],
+      ["LAI · Lei 12.527/2011",["lai-sigilo","lai-transparencia"]],
+      ["Processo administrativo · Lei 9.784/1999",["lei9784-prazos"]],
+      ["Servidores públicos federais · Lei 8.112/1990",["lei8112-provimento","lei8112-penalidades"]],
+      ["Licitações e contratos · Lei 14.133/2021",["lei14133-modalidades","lei14133-direta"]],
+      ["Improbidade administrativa · Lei 8.429/1992",["lei8429"]]]}
+];
+const blocoDoJogo = id => BLOCOS.find(b=>b.secoes.some(([,ids])=>ids.includes(id)));
+const jogosDoBloco = b => b.secoes.flatMap(([,ids])=>ids);
+
+/* ---------- Armazenamento local (protegido) ---------- */
+const guarda = {
+  ler(k,padrao){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):padrao }catch{ return padrao } },
+  gravar(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch{} }
+};
+const chaveResultado = id => "direito:res:"+id;
+const chaveErros = id => "direito:erros:"+id;
+
+/* ---------- Utilidades ---------- */
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const el = (tag, attrs={}, ...filhos) => {
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==="class") e.className=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v);
+    else if(v!==false && v!=null) e.setAttribute(k,v===true?"":v);
+  }
+  for(const f of filhos.flat()) if(f!=null) e.append(f.nodeType?f:document.createTextNode(f));
+  return e;
+};
+const embaralhar = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a };
+const fmtTempo = s => Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const fmtData = iso => { const d=new Date(iso); return isNaN(d)?"":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit"}) };
+const rotulo = it => it[0] ? it[0]+" · "+it[1] : it[1];
+const telaLarga = () => matchMedia("(min-width:900px)").matches;
+
+/* ---------- Tema (mesma escolha das outras páginas) ---------- */
+function alternarTema(){
+  const r=document.documentElement;
+  const escuro = r.dataset.theme ? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = escuro?"light":"dark";
+  try{ localStorage.setItem("memti-theme",r.dataset.theme) }catch{}
+}
+const botaoTema = () => el("button",{class:"btn btn-tema",type:"button","aria-label":"Alternar tema",title:"Alternar tema",onclick:alternarTema},"🌓",el("span",{class:"rot"},"Tema"));
+
+/* ---------- Menu inicial: os três blocos ---------- */
+function telaInicio(){
+  pararRelogio();
+  document.title="Classifica Direito";
+  app.replaceChildren(
+    el("header",{class:"topo"},
+      el("div",{class:"topo-linha"},
+        el("a",{class:"voltar",href:"index.html"},"← Games TI"),
+        botaoTema()),
+      el("h1",{},"Classifica ",el("span",{},"Direito")),
+      el("p",{},"Treino para concursos: escolha um bloco e um assunto. Aparece um item por vez e você toca no grupo a que ele pertence. Se errar, o item volta para o fim da fila.")),
+    el("div",{class:"blocos"}, BLOCOS.map(b=>{
+      const ids=jogosDoBloco(b), feitos=ids.filter(id=>guarda.ler(chaveResultado(id),null)).length;
+      return el("a",{class:"bloco",href:"#"+b.id},
+        el("span",{class:"bloco-sig"},b.sig),
+        el("h2",{},b.nome),
+        el("p",{},b.desc),
+        el("div",{class:"rodape"},el("span",{},el("b",{},ids.length)," jogos"),el("span",{},feitos?`${feitos} já jogados`:"Nenhum jogado ainda")));
+    })),
+    el("p",{class:"nota"},"Os dispositivos foram resumidos com palavras próprias para caber nas cartas e não substituem a leitura da lei seca. A referência (artigo, inciso ou súmula) aparece depois de cada resposta e no gabarito. Algumas classificações são doutrinárias e podem variar entre autores e bancas. Confira sempre o texto atualizado no Planalto. Seu progresso fica salvo apenas neste navegador.")
+  );
+  scrollTo(0,0);
+}
+
+/* ---------- Menu de um bloco ---------- */
+function ficha(j){
+  const r=guarda.ler(chaveResultado(j.id),null);
+  return el("a",{class:"ficha",href:"#"+j.id},
+    el("div",{class:"linha1"},el("h2",{},j.nome),el("span",{class:"ver"},j.itens.length+" itens")),
+    el("span",{class:"era"},j.ref),
+    el("p",{},j.desc),
+    el("div",{class:"rodape"},
+      el("span",{},j.ver),
+      r?el("span",{},"Último: ",el("b",{},`${Math.round(100*r.acertos/(r.acertos+r.erros||1))}%`)," em ",fmtData(r.data)):el("span",{},"Ainda não jogado")));
+}
+function telaBloco(b){
+  pararRelogio();
+  document.title="Classifica Direito · "+b.nome;
+  app.replaceChildren(
+    el("header",{class:"topo"},
+      el("div",{class:"topo-linha"},
+        el("a",{class:"voltar",href:"#"},"← Blocos"),
+        botaoTema()),
+      el("h1",{},b.nome),
+      el("p",{},b.desc)),
+    ...b.secoes.map(([titulo,ids])=>el("section",{class:"secao"},
+      el("h2",{class:"secao-tit"},titulo),
+      el("div",{class:"grade"}, ids.map(id=>JOGOS.find(j=>j.id===id)).filter(Boolean).map(ficha))))
+  );
+  scrollTo(0,0);
+}
+
+/* ---------- Jogo ---------- */
+let J=null, estado=null, relogio=null, espera=null;
+function pararRelogio(){ clearInterval(relogio); relogio=null; clearTimeout(espera); espera=null }
+
+function iniciar(jogo, ordem="aleatoria"){
+  pararRelogio();
+  const errosHist = guarda.ler(chaveErros(jogo.id),{});
+  const fila = embaralhar(jogo.itens.map((_,i)=>i));
+  if(ordem==="fracos") fila.sort((a,b)=>(errosHist[jogo.itens[b][1]]||0)-(errosHist[jogo.itens[a][1]]||0));
+  J=jogo;
+  estado={fila, acertos:0, erros:0, seg:0, comecou:false, errosPartida:new Map(), ordem, fim:false, ocupado:false};
+  document.title="Classifica Direito · "+jogo.nome;
+  montarTela();
+}
+
+function montarTela(){
+  const j=J, b=blocoDoJogo(j.id);
+  const mostrar = guarda.ler("direito:mostrar", telaLarga());
+  const alvos = el("div",{id:"alvos",class:mostrar?"":"oculta-lista"}, montarGrupos(j));
+  app.replaceChildren(
+    el("div",{class:"barra"},
+      el("a",{class:"voltar",href:"#"+b.id},"← "+b.sig),
+      el("div",{class:"titulo"},el("h1",{},j.nome),el("div",{class:"ver"},j.ref)),
+      el("div",{class:"acoes"},
+        el("label",{class:"sr",for:"ordem"},"Ordem dos itens"),
+        el("select",{class:"btn",id:"ordem",onchange:e=>iniciar(j,e.target.value)},
+          el("option",{value:"aleatoria",selected:estado.ordem==="aleatoria"},"Ordem aleatória"),
+          el("option",{value:"fracos",selected:estado.ordem==="fracos"},"Pontos fracos primeiro")),
+        el("button",{class:"btn",onclick:()=>iniciar(j,estado.ordem)},"Recomeçar"),
+        botaoTema())),
+    el("p",{class:"desc-jogo"},j.desc),
+    el("div",{class:"placar"},
+      el("span",{},el("b",{id:"p-rest"}),"restantes"),
+      el("span",{class:"ok"},el("b",{id:"p-ok"}),"acertos"),
+      el("span",{class:"bad"},el("b",{id:"p-bad"}),"erros"),
+      el("span",{},el("b",{id:"tempo"},"0:00"),"tempo"),
+      el("label",{for:"mostrar"},
+        el("input",{type:"checkbox",id:"mostrar",checked:mostrar,onchange:e=>{
+          $("alvos").classList.toggle("oculta-lista",!e.target.checked); guarda.gravar("direito:mostrar",e.target.checked)}}),
+        "Mostrar já classificados")),
+    el("div",{class:"progresso"},el("i",{id:"barra"})),
+    el("div",{id:"fim",class:"fim",hidden:true}),
+    el("div",{class:"carta",id:"carta"},
+      el("div",{class:"selo",id:"selo","aria-live":"polite"},"Onde este item se encaixa?"),
+      el("div",{class:"txt",id:"txt"})),
+    alvos,
+    montarGabarito(j)
+  );
+  mostrarCartaAtual();
+  atualizar();
+  scrollTo(0,0);
+}
+
+function montarGrupos(j){
+  return el("div",{class:"grupos"}, j.grupos.map(([sig,nome],i)=>
+    el("section",{class:"grupo","data-g":sig},
+      el("button",{onclick:()=>responder(sig),"aria-label":`${sig}: ${nome}`},
+        el("span",{class:"sig"},sig), el("span",{class:"nm"},nome),
+        el("span",{class:"cont","data-cont":sig}),
+        i<9?el("span",{class:"tecla"},String(i+1)):null),
+      el("ul",{"data-lista":sig}))));
+}
+
+function montarGabarito(j){
+  const blocos = j.grupos.map(([g,n])=>el("div",{},el("h3",{},g+" · "+n),
+    el("ul",{}, j.itens.filter(it=>it[2]===g).map(it=>el("li",{},it[0]?el("span",{class:"mono"},it[0]):null,it[1])))));
+  return el("details",{class:"gab"},el("summary",{},"Ver gabarito completo"),el("div",{class:"gab-col"},blocos));
+}
+
+function mostrarCartaAtual(){
+  const it=J.itens[estado.fila[0]];
+  $("carta").classList.remove("ok","bad");
+  $("selo").textContent="Onde este item se encaixa?";
+  $("txt").textContent = it ? it[1] : "";
+}
+
+function atualizar(){
+  const total=J.itens.length, feitos=total-estado.fila.length;
+  $("p-rest").textContent=estado.fila.length;
+  $("p-ok").textContent=estado.acertos;
+  $("p-bad").textContent=estado.erros;
+  $("barra").style.width=(100*feitos/total)+"%";
+  for(const [g] of J.grupos){
+    const n=J.itens.filter(x=>x[2]===g).length, c=document.querySelector(`[data-lista="${CSS.escape(g)}"]`).children.length;
+    document.querySelector(`[data-cont="${CSS.escape(g)}"]`).textContent=`${c}/${n}`;
+  }
+}
+
+function piscar(alvo, classe){
+  if(!alvo) return;
+  alvo.classList.add(classe); setTimeout(()=>alvo.classList.remove(classe),700);
+}
+
+/* Responde: o resultado aparece no selo da carta (com a referência legal) e só depois a próxima carta entra */
+function responder(g){
+  if(estado.fim || estado.ocupado || !estado.fila.length) return;
+  if(!estado.comecou){ estado.comecou=true; relogio=setInterval(()=>{estado.seg++; const t=$("tempo"); if(t) t.textContent=fmtTempo(estado.seg)},1000) }
+  const idx=estado.fila.shift(), it=J.itens[idx];
+  const certo = it[2]===g;
+  const carta=$("carta"), selo=$("selo");
+  const alvo = document.querySelector(`[data-g="${CSS.escape(g)}"]`);
+  carta.classList.remove("ok","bad"); void carta.offsetWidth;
+  if(certo){
+    estado.acertos++;
+    document.querySelector(`[data-lista="${CSS.escape(g)}"]`).append(el("li",{},it[0]?el("span",{class:"mono"},it[0]):null,el("span",{},it[1])));
+    carta.classList.add("ok");
+    selo.textContent = "✓ Certo → "+g + (it[0] ? " · "+it[0] : "");
+    piscar(alvo,"flash-ok");
+  }else{
+    estado.erros++;
+    estado.fila.push(idx);
+    estado.errosPartida.set(idx,(estado.errosPartida.get(idx)||0)+1);
+    carta.classList.add("bad");
+    selo.textContent="✗ Não é "+g+" · volta para o fim da fila";
+    piscar(alvo,"flash-bad");
+  }
+  atualizar();
+  estado.ocupado=true;
+  espera=setTimeout(()=>{
+    estado.ocupado=false;
+    if(!estado.fila.length) terminar(); else mostrarCartaAtual();
+  }, certo?900:1300);
+}
+
+function terminar(){
+  estado.fim=true; pararRelogio();
+  const {acertos,erros,seg}=estado, pct=Math.round(100*acertos/(acertos+erros));
+  guarda.gravar(chaveResultado(J.id),{data:new Date().toISOString(),acertos,erros,seg});
+  const hist=guarda.ler(chaveErros(J.id),{});
+  for(const [idx,n] of estado.errosPartida){ const nm=J.itens[idx][1]; hist[nm]=(hist[nm]||0)+n }
+  guarda.gravar(chaveErros(J.id),hist);
+  const nomeGrupo = it => J.grupos.find(x=>x[0]===it[2])[1];
+  const errados=[...estado.errosPartida.keys()].map(i=>J.itens[i]);
+  const b=blocoDoJogo(J.id);
+  const fim=$("fim");
+  fim.replaceChildren(
+    el("h2",{}, erros===0?"Partida perfeita!":`Concluído com ${pct}% de acerto`),
+    el("div",{},`${J.itens.length} itens em ${fmtTempo(seg)}, com ${acertos} acertos e ${erros} erros.`),
+    errados.length?el("div",{},el("b",{},"Para revisar:"),el("ul",{},errados.map(it=>el("li",{},rotulo(it)," → ",el("b",{},nomeGrupo(it)))))):null,
+    el("div",{class:"acoes"},
+      el("button",{class:"btn pri",onclick:()=>iniciar(J,"aleatoria")},"Jogar de novo"),
+      errados.length?el("button",{class:"btn",onclick:()=>iniciar(J,"fracos")},"Começar pelos pontos fracos"):null,
+      el("a",{class:"btn",href:"#"+b.id},"Outro assunto de "+b.sig)));
+  fim.hidden=false;
+  $("carta").hidden=true;
+  $("alvos").classList.remove("oculta-lista");
+  scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- Teclado: 1–9 escolhem o grupo ---------- */
+addEventListener("keydown",e=>{
+  if(!J || e.target.closest("select,input")) return;
+  const n=parseInt(e.key,10);
+  if(n>=1 && n<=Math.min(9,J.grupos.length)) responder(J.grupos[n-1][0]);
+});
+
+/* ---------- Rotas por hash: # (blocos) · #cf (bloco) · #cf-titulos (jogo) ---------- */
+function rota(){
+  const id=location.hash.slice(1);
+  const jogo=JOGOS.find(j=>j.id===id), bloco=BLOCOS.find(b=>b.id===id);
+  if(jogo) iniciar(jogo);
+  else { J=null; if(bloco) telaBloco(bloco); else telaInicio(); }
+}
+addEventListener("hashchange",rota);
+rota();
+</script>
+</body>
+</html>
