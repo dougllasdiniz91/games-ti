@@ -92,7 +92,7 @@ select.btn{padding:8px}
 /* Carta da vez: o resultado aparece no selo ACIMA do nome, e a carta só troca depois */
 .carta{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border:2px solid var(--ink);
   border-radius:var(--r);padding:12px 16px 14px;margin-bottom:14px;box-shadow:0 6px 0 -2px var(--line);transition:border-color .15s,background-color .15s}
-.selo{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;
+.selo{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;max-width:100%;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;
   color:var(--muted);border-radius:999px;padding:2px 0;min-height:24px}
 .carta .txt{font-family:var(--f-display);font-weight:600;font-size:clamp(1.1rem,3.2vw,1.5rem);line-height:1.25;margin-top:4px;min-height:1.25em;overflow-wrap:anywhere}
 .carta.ok{border-color:var(--ok);background:var(--ok-bg)}
@@ -100,6 +100,7 @@ select.btn{padding:8px}
 .carta.ok .selo{color:var(--ok);background:var(--surface);padding:2px 10px}
 .carta.bad .selo{color:var(--bad);background:var(--surface);padding:2px 10px}
 .carta.bad{animation:treme .3s}
+.selo .ref{font-family:var(--f-mono);text-transform:none;letter-spacing:0;font-weight:500;overflow-wrap:anywhere;min-width:0}
 @keyframes treme{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
 .grupos{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
@@ -113,9 +114,11 @@ select.btn{padding:8px}
 .grupo .tecla{display:none}
 .grupo ul{list-style:none;margin:0;padding:8px 14px 10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:.84rem}
 .grupo ul:empty{display:none}
-.grupo li{display:flex;gap:6px;min-width:0}
-.grupo li .mono{color:var(--muted);flex:none}
-.grupo li::before{content:"✓";color:var(--ok);flex:none}
+.grupo li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;min-width:0}
+.grupo li::before{content:"✓";color:var(--ok);grid-row:1 / span 2}
+/* Referência (artigo, inciso) numa linha própria, acima do texto: nada é espremido nem cortado */
+.grupo li .mono{grid-column:2;color:var(--muted);font-size:.78em;overflow-wrap:anywhere}
+.grupo li .item{grid-column:2;overflow-wrap:break-word;hyphens:auto}
 .oculta-lista .grupo ul{display:none}
 .grupo.flash-ok{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
 .grupo.flash-bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset}
@@ -148,7 +151,7 @@ details.gab summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 .gab-col h3{font-size:.95rem;margin:10px 0 4px;break-after:avoid}
 .gab-col ul{list-style:none;margin:0;padding:0}
 .gab-col li{break-inside:avoid;margin-bottom:3px}
-.gab-col li .mono{color:var(--muted);margin-right:6px}
+.gab-col li .mono{display:block;color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
 
 /* ---------- Blocos (Constituição, Administrativo, Leis) ---------- */
 .blocos{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-bottom:8px}
@@ -847,9 +850,9 @@ function responder(g){
   carta.classList.remove("ok","bad"); void carta.offsetWidth;
   if(certo){
     estado.acertos++;
-    document.querySelector(`[data-lista="${CSS.escape(g)}"]`).append(el("li",{},it[0]?el("span",{class:"mono"},it[0]):null,el("span",{},it[1])));
+    document.querySelector(`[data-lista="${CSS.escape(g)}"]`).append(el("li",{},it[0]?el("span",{class:"mono"},it[0]):null,el("span",{class:"item"},it[1])));
     carta.classList.add("ok");
-    selo.textContent = "✓ Certo → "+g + (it[0] ? " · "+it[0] : "");
+    selo.replaceChildren(el("span",{},"✓ Certo → "+g), it[0]?el("span",{class:"ref"},it[0]):"");
     piscar(alvo,"flash-ok");
   }else{
     estado.erros++;
@@ -878,14 +881,14 @@ function terminar(){
   const errados=[...estado.errosPartida.keys()].map(i=>J.itens[i]);
   const b=blocoDoJogo(J.id);
   const fim=$("fim");
-  fim.replaceChildren(
+  fim.replaceChildren(...[
     el("h2",{}, erros===0?"Partida perfeita!":`Concluído com ${pct}% de acerto`),
     el("div",{},`${J.itens.length} itens em ${fmtTempo(seg)}, com ${acertos} acertos e ${erros} erros.`),
     errados.length?el("div",{},el("b",{},"Para revisar:"),el("ul",{},errados.map(it=>el("li",{},rotulo(it)," → ",el("b",{},nomeGrupo(it)))))):null,
     el("div",{class:"acoes"},
       el("button",{class:"btn pri",onclick:()=>iniciar(J,"aleatoria")},"Jogar de novo"),
       errados.length?el("button",{class:"btn",onclick:()=>iniciar(J,"fracos")},"Começar pelos pontos fracos"):null,
-      el("a",{class:"btn",href:"#"+b.id},"Outro assunto de "+b.sig)));
+      el("a",{class:"btn",href:"#"+b.id},"Outro assunto de "+b.sig))].filter(Boolean));
   fim.hidden=false;
   $("carta").hidden=true;
   $("alvos").classList.remove("oculta-lista");
