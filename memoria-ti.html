@@ -67,14 +67,16 @@ button:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid 
 .inner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
 .card.flipped .inner,.card.matched .inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;box-shadow:var(--shadow)}
+  display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:20px 8px 8px;text-align:center;box-shadow:var(--shadow);overflow:hidden}
 .back{background:linear-gradient(135deg,var(--card-back),var(--card-back-2));color:#fff;font-family:ui-monospace,Consolas,monospace;font-size:1.3rem;font-weight:700}
 .back::after{content:"</>";opacity:.85}
 .front{background:var(--surface);border:2px solid var(--border);transform:rotateY(180deg);color:var(--text)}
 .front .ico{font-size:1.9rem;line-height:1}
-.front .term{font-weight:700;font-size:clamp(.8rem,2.2vw,1.05rem);margin-top:6px;word-break:break-word}
-.front .def{font-size:clamp(.66rem,1.6vw,.82rem);color:var(--muted);margin-top:4px}
-.front .tag{position:absolute;top:6px;left:8px;font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.front .term{font-weight:700;font-size:clamp(.8rem,2.2vw,1.05rem);margin-top:6px;max-width:100%;overflow-wrap:break-word;hyphens:auto}
+.front .def{font-size:clamp(.66rem,1.6vw,.82rem);color:var(--muted);margin-top:4px;max-width:100%;overflow-wrap:break-word;hyphens:auto}
+.front .def.so-def{display:block;font-size:clamp(.72rem,1.9vw,.92rem);color:var(--text);margin-top:0}
+/* Rótulo no topo, sempre dentro da carta e sem cobrir o texto */
+.front .tag{position:absolute;top:6px;left:6px;right:6px;font-size:.6rem;line-height:1.1;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;overflow-wrap:anywhere}
 .card.matched .front{border-color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 12%,var(--surface))}
 .card.wrong .front{border-color:var(--danger);animation:shake .35s}
 @keyframes shake{25%{transform:rotateY(180deg) translateX(-4px)}75%{transform:rotateY(180deg) translateX(4px)}}
@@ -90,7 +92,14 @@ dialog h2{margin-top:0}
 @media (max-width:560px){
   .board{gap:6px}
   .front .def{display:none}
-  .card.show-def .front .def{display:block}
+  .card.show-def .front .def,.front .def.so-def{display:block}
+  /* Cartas mais altas e texto menor no celular, para o significado caber inteiro */
+  .card{aspect-ratio:4/5}
+  .face{padding:18px 4px 5px}
+  .front .tag{top:5px;left:6px;right:6px;font-size:.55rem;letter-spacing:.03em}
+  .front .ico{font-size:1.5rem}
+  .front .term{font-size:clamp(.68rem,3.4vw,1rem)}
+  .front .def.so-def{font-size:clamp(.64rem,3vw,.88rem);line-height:1.25}
   h1{font-size:1.3rem}
 }
 /* ---------- Rodapé: criador e apoio via Pix ---------- */
@@ -260,7 +269,7 @@ const DATA = [
   {c:"redes",i:"🌐",t:"HTTP",d:"Protocolo de transferência de hipertexto"},
   {c:"redes",i:"🔒",t:"HTTPS",d:"HTTP com criptografia TLS"},
   {c:"redes",i:"📇",t:"DNS",d:"Traduz nomes de domínio em endereços IP"},
-  {c:"redes",i:"🏷️",t:"DHCP",d:"Atribui endereços IP automaticamente"},
+  {c:"redes",i:"🏷️",t:"DHCP",d:"Atribui endereços IP automatica\u00ADmente"},
   {c:"redes",i:"📦",t:"TCP",d:"Transporte confiável e orientado à conexão"},
   {c:"redes",i:"⚡",t:"UDP",d:"Transporte rápido, sem garantia de entrega"},
   {c:"redes",i:"🏠",t:"LAN",d:"Rede local de área restrita"},
@@ -276,7 +285,7 @@ const DATA = [
   {c:"prog",i:"📄",t:"JSON",d:"Formato leve de troca de dados"},
   {c:"prog",i:"⚙️",t:"Compilador",d:"Traduz código-fonte para código de máquina"},
   {c:"prog",i:"🪆",t:"Recursão",d:"Função que chama a si mesma"},
-  {c:"prog",i:"🧪",t:"TDD",d:"Desenvolvimento guiado por testes"},
+  {c:"prog",i:"🧪",t:"TDD",d:"Desenvol\u00ADvimento guiado por testes"},
   {c:"prog",i:"🎨",t:"CSS",d:"Linguagem de estilo para páginas web"},
   // Segurança
   {c:"seg",i:"🧱",t:"Firewall",d:"Filtra o tráfego de rede por regras"},
@@ -293,7 +302,7 @@ const DATA = [
   {c:"hw",i:"🧠",t:"CPU",d:"Unidade central de processamento"},
   {c:"hw",i:"🎮",t:"GPU",d:"Processador especializado em gráficos"},
   {c:"hw",i:"💨",t:"RAM",d:"Memória volátil de acesso aleatório"},
-  {c:"hw",i:"💾",t:"SSD",d:"Armazenamento em memória flash"},
+  {c:"hw",i:"💾",t:"SSD",d:"Armaze\u00ADnamento em memória flash"},
   {c:"hw",i:"🔌",t:"USB",d:"Barramento serial universal"},
   {c:"hw",i:"🧬",t:"BIOS",d:"Firmware que inicializa o hardware"},
   {c:"hw",i:"🔋",t:"Fonte",d:"Converte energia para os componentes"},
@@ -309,7 +318,7 @@ const DATA = [
   {c:"cloud",i:"📝",t:"IaC",d:"Infraestrutura como código"},
   {c:"cloud",i:"⚖️",t:"Load Balancer",d:"Distribui carga entre servidores"},
   {c:"cloud",i:"λ",t:"Serverless",d:"Execução sem gerenciar servidores"},
-  {c:"cloud",i:"📈",t:"Escalabilidade",d:"Capacidade de crescer com a demanda"},
+  {c:"cloud",i:"📈",t:"Escala\u00ADbilidade",d:"Capacidade de crescer com a demanda"},
   // Banco de Dados
   {c:"dados",i:"🗄️",t:"SQL",d:"Linguagem de consulta estruturada"},
   {c:"dados",i:"🍃",t:"NoSQL",d:"Bancos não relacionais"},
@@ -317,7 +326,7 @@ const DATA = [
   {c:"dados",i:"🔗",t:"Chave estrangeira",d:"Referencia registro de outra tabela"},
   {c:"dados",i:"🧾",t:"ACID",d:"Atomicidade, Consistência, Isolamento, Durabilidade"},
   {c:"dados",i:"📑",t:"Índice",d:"Acelera buscas em uma tabela"},
-  {c:"dados",i:"🧹",t:"Normalização",d:"Reduz redundância nas tabelas"},
+  {c:"dados",i:"🧹",t:"Normali\u00ADzação",d:"Reduz redundância nas tabelas"},
   {c:"dados",i:"🤝",t:"JOIN",d:"Combina linhas de tabelas relacionadas"},
 ];
 const CAT_NAMES = {redes:"Redes",prog:"Programação",seg:"Segurança",hw:"Hardware",cloud:"Cloud",dados:"Dados"};
@@ -343,9 +352,10 @@ function showBest(){
 
 function cols(n){
   const w = window.innerWidth;
-  if(n<=12) return w<560?3:4;
+  if(w<560) return 3; // celular: 3 colunas, cartas largas o bastante para o significado inteiro
+  if(n<=12) return 4;
   if(n<=16) return 4;
-  return w<560?4:6;
+  return 6;
 }
 
 function newGame(){
@@ -371,7 +381,7 @@ function newGame(){
     el.setAttribute("aria-label","Carta virada");
     let front;
     if(c.kind==="term") front=`<span class="tag">${CAT_NAMES[c.p.c]}</span><div class="ico">${c.p.i}</div><div class="term">${c.p.t}</div>`;
-    else if(c.kind==="def") front=`<span class="tag">Significado</span><div class="def" style="display:block;font-size:clamp(.72rem,1.9vw,.92rem);color:var(--text)">${c.p.d}</div>`;
+    else if(c.kind==="def") front=`<span class="tag">Significado</span><div class="def so-def">${c.p.d}</div>`;
     else front=`<span class="tag">${CAT_NAMES[c.p.c]}</span><div class="ico">${c.p.i}</div><div class="term">${c.p.t}</div><div class="def">${c.p.d}</div>`;
     el.innerHTML=`<div class="inner"><div class="face back"></div><div class="face front">${front}</div></div>`;
     el._label = c.kind==="def" ? `Significado: ${c.p.d}` : `${c.p.t}`;
