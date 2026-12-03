@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Jogos de classificação para o Concurso Unificado do Maranhão: Língua Portuguesa, Geografia e História do Maranhão e Auditoria Governamental.">
+<title>Classifica Maranhão</title>
+<script>try{const t=localStorage.getItem("memti-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Base (equivalente ao que a hospedagem de artefatos acrescenta) */
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+/* Layout: menu em grade de fichas → tela de jogo com a carta da vez fixa no topo e os grupos (ou a matriz) logo abaixo; fluido do celular pequeno ao tablet e desktop */
+:root{
+  --bg:#eaeef2; --surface:#ffffff; --ink:#14202b; --muted:#566573; --line:#d2dae2;
+  --primary:#1b5a8a; --on-primary:#ffffff; --ok:#1d8556; --bad:#bf3d36;
+  --ok-bg:#e3f4ea; --bad-bg:#fbe7e5;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1319; --surface:#152029; --ink:#e3eaf0; --muted:#94a4b2; --line:#26343f;
+    --primary:#6cb0e4; --on-primary:#0b1a26; --ok:#4cc28d; --bad:#f06b62;
+    --ok-bg:#143326; --bad-bg:#3a1c1a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1319; --surface:#152029; --ink:#e3eaf0; --muted:#94a4b2; --line:#26343f;
+  --primary:#6cb0e4; --on-primary:#0b1a26; --ok:#4cc28d; --bad:#f06b62;
+  --ok-bg:#143326; --bad-bg:#3a1c1a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:clamp(14px,1.1vw + 10px,16px);line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:clamp(12px,3vw,24px) 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-size:.85em;letter-spacing:.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Menu ---------- */
+.topo{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+.topo-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topo h1{font-size:clamp(1.8rem,5vw,2.7rem);font-weight:800;letter-spacing:-.02em}
+.topo h1 span{color:var(--primary)}
+.topo p{margin:0;color:var(--muted);max-width:62ch}
+.grade{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.ficha{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:14px 16px;text-decoration:none;color:var(--ink);min-width:0;transition:border-color .15s,transform .15s}
+.ficha:hover{border-color:var(--primary);transform:translateY(-2px)}
+.ficha .linha1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ficha h2{font-size:1.15rem;font-weight:600}
+.ficha .ver{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.ficha .era{font-size:.78rem;color:var(--muted)}
+.ficha p{margin:0;font-size:.88rem;color:var(--muted)}
+.ficha .rodape{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+.ficha .rodape b{color:var(--ink);font-weight:600}
+.secao{margin-bottom:22px}
+.secao-tit{font-size:.8rem;font-family:var(--f-body);font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.nota{margin-top:24px;font-size:.84rem;color:var(--muted);max-width:75ch}
+
+/* ---------- Jogo ---------- */
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+.voltar{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--primary);font-weight:600}
+.barra .titulo{min-width:0;flex:1 1 180px}
+.barra h1{font-size:clamp(1.2rem,3.5vw,1.5rem);font-weight:800}
+.barra .ver{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.barra .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:.9rem;text-decoration:none;color:var(--ink)}
+.btn-tema{gap:6px}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:600}
+select.btn{padding:8px}
+.placar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:.85rem;color:var(--muted);margin-bottom:10px}
+.placar b{font-variant-numeric:tabular-nums;color:var(--ink);font-size:1rem;margin-right:3px}
+.placar .ok b{color:var(--ok)} .placar .bad b{color:var(--bad)}
+.placar label{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.placar input{width:18px;height:18px;accent-color:var(--primary)}
+.progresso{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.progresso i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+
+/* Carta da vez: o resultado aparece no selo ACIMA do nome, e a carta só troca depois */
+.carta{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border:2px solid var(--ink);
+  border-radius:var(--r);padding:12px 16px 14px;margin-bottom:14px;box-shadow:0 6px 0 -2px var(--line);transition:border-color .15s,background-color .15s}
+.selo{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;max-width:100%;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--muted);border-radius:999px;padding:2px 0;min-height:24px}
+.carta .txt{font-family:var(--f-display);font-weight:600;font-size:clamp(1.1rem,3.2vw,1.5rem);line-height:1.25;margin-top:4px;min-height:1.25em;overflow-wrap:anywhere}
+.carta.ok{border-color:var(--ok);background:var(--ok-bg)}
+.carta.bad{border-color:var(--bad);background:var(--bad-bg)}
+.carta.ok .selo{color:var(--ok);background:var(--surface);padding:2px 10px}
+.carta.bad .selo{color:var(--bad);background:var(--surface);padding:2px 10px}
+.carta.bad{animation:treme .3s}
+.selo .ref{font-family:var(--f-mono);text-transform:none;letter-spacing:0;font-weight:500;overflow-wrap:anywhere;min-width:0}
+@keyframes treme{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.grupos{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.grupo{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0;overflow:hidden}
+.grupo>button{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;align-items:center;text-align:left;border:0;background:transparent;padding:12px 14px;min-height:60px}
+.grupo>button:hover{background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
+.grupo>button:active{background:color-mix(in srgb,var(--primary) 16%,var(--surface))}
+.grupo .sig{font-family:var(--f-display);font-weight:800;font-size:1.1rem;color:var(--primary)}
+.grupo .nm{font-size:.84rem;color:var(--muted);line-height:1.25;min-width:0}
+.grupo .cont{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.grupo .tecla{display:none}
+.grupo ul{list-style:none;margin:0;padding:8px 14px 10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:.84rem}
+.grupo ul:empty{display:none}
+.grupo li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;min-width:0}
+.grupo li::before{content:"✓";color:var(--ok);grid-row:1 / span 2}
+/* Referência (artigo, inciso) numa linha própria, acima do texto: nada é espremido nem cortado */
+.grupo li .mono{grid-column:2;color:var(--muted);font-size:.78em;overflow-wrap:anywhere}
+.grupo li .item{grid-column:2;overflow-wrap:break-word;hyphens:auto}
+.oculta-lista .grupo ul{display:none}
+.grupo.flash-ok{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
+.grupo.flash-bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset}
+
+/* Matriz do PMBOK 6: cabe na tela; em telas estreitas usa rótulos curtos */
+.matriz-wrap{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+table.matriz{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.8rem}
+.matriz th,.matriz td{border:1px solid var(--line);padding:0;vertical-align:top}
+.matriz tr>*:first-child{border-left:0} .matriz tr>*:last-child{border-right:0}
+.matriz thead th{font-family:var(--f-display);font-weight:600;padding:8px 4px;text-align:center;background:var(--bg);line-height:1.2}
+.matriz thead th:first-child{width:24%}
+.matriz tbody th{text-align:left;padding:6px;font-weight:600;background:var(--bg);line-height:1.2;overflow-wrap:break-word;hyphens:auto}
+.matriz tbody th .mono{color:var(--muted)}
+.matriz td button{display:flex;flex-wrap:wrap;align-content:flex-start;gap:3px;width:100%;min-height:48px;border:0;background:transparent;padding:5px}
+.matriz td button:hover{background:color-mix(in srgb,var(--primary) 9%,var(--surface))}
+.matriz .chip{font-family:var(--f-mono);font-size:.7rem;padding:1px 4px;border-radius:4px;background:var(--ok-bg);color:var(--ink)}
+.oculta-lista .matriz .chip{visibility:hidden}
+.matriz td.flash-ok button{box-shadow:0 0 0 3px var(--ok) inset}
+.matriz td.flash-bad button{box-shadow:0 0 0 3px var(--bad) inset}
+.curto{display:none}
+
+.fim{background:var(--surface);border:2px solid var(--ok);border-radius:var(--r);padding:18px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.fim h2{font-size:1.4rem}
+.fim ul{margin:0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+.fim .acoes{display:flex;gap:8px;flex-wrap:wrap}
+
+details.gab{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
+details.gab summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.gab-col{columns:2 280px;column-gap:24px;padding-bottom:10px;font-size:.84rem}
+.gab-col h3{font-size:.95rem;margin:10px 0 4px;break-after:avoid}
+.gab-col ul{list-style:none;margin:0;padding:0}
+.gab-col li{break-inside:avoid;margin-bottom:3px}
+.gab-col li .mono{display:block;color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
+
+/* ---------- Blocos (Português, Maranhão, Auditoria) ---------- */
+.blocos{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-bottom:8px}
+.bloco{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--primary);
+  border-radius:var(--r);padding:18px 18px 14px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.bloco:hover{border-color:var(--primary);transform:translateY(-2px)}
+.bloco-sig{font-family:var(--f-mono);font-size:.8rem;color:var(--primary);letter-spacing:.04em}
+.bloco h2{font-size:1.35rem;font-weight:800}
+.bloco p{margin:0;font-size:.9rem;color:var(--muted)}
+.bloco .rodape{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-size:.8rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+.bloco .rodape b{color:var(--ink)}
+.topo .voltar{min-height:44px}
+.desc-jogo{margin:-4px 0 10px;font-size:.86rem;color:var(--muted);max-width:90ch}
+/* ---------- Rodapé: criador e apoio via Pix ---------- */
+/* Rodapé sempre no fim da tela, mesmo com pouco conteúdo */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.wrap{flex:1 0 auto;width:100%}
+.rodape-site{flex-shrink:0}
+.rodape-site{border-top:1px solid var(--line);background:var(--surface);margin-top:8px}
+.rs-inner{max-width:1180px;margin:0 auto;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:24px 40px;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:start}
+.rs-rot{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.rs-autor strong{display:block;font-family:var(--f-display);font-size:1.35rem;font-weight:800;margin-top:2px}
+.rs-autor p{margin:6px 0 0;color:var(--muted);font-size:.9rem;max-width:42ch}
+.rs-pix{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.rs-qr{flex:none;width:176px;max-width:100%;background:#ffffff;border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.rs-qr svg{display:block;width:100%;height:auto}
+.rs-pix-txt{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.rs-pix-txt h2{font-size:1.2rem;font-weight:800}
+.rs-pix-txt p{margin:0;font-size:.92rem;max-width:60ch}
+.rs-chave{display:flex;flex-direction:column;gap:2px}
+.rs-chave span{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.rs-chave code{font-family:var(--f-mono);font-size:1rem;overflow-wrap:anywhere;user-select:all}
+.rs-botoes{display:flex;gap:8px;flex-wrap:wrap}
+.rs-aviso{color:var(--muted);font-size:.82rem!important}
+.rs-aviso.ok{color:var(--ok)}
+@media (max-width:760px){ .rs-inner{grid-template-columns:1fr} .rs-pix{flex-direction:column;align-items:stretch} .rs-qr{align-self:center;width:200px} .rs-botoes>*{flex:1 1 180px} }
+/* Computador com teclado: mostra os atalhos 1–9 */
+@media (hover:hover) and (pointer:fine){ .grupo .tecla{display:inline;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;grid-column:3;grid-row:2;justify-self:end} }
+/* Celular */
+@media (max-width:600px){
+  .grupos{grid-template-columns:1fr 1fr;gap:8px}
+  .grupo>button{grid-template-columns:1fr auto;padding:10px 12px;row-gap:2px}
+  .grupo .nm{grid-column:1 / -1;font-size:.78rem}
+  .barra .acoes{width:100%} .barra .acoes>*{flex:1}
+  .barra .acoes{flex-wrap:nowrap} .barra .acoes>*{flex:1 1 0;min-width:0} .barra .acoes>select{flex-grow:3} .barra .acoes>button{flex-grow:2}
+  .barra .acoes>.btn-tema{flex:none;width:44px;padding:8px 0} .btn-tema .rot{display:none}
+  .placar label{margin-left:0}
+  #alvos:not(.oculta-lista) .grupos{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .longo{display:none} .curto{display:inline}
+  table.matriz{font-size:.72rem}
+  .matriz thead th:first-child{width:30%}
+  .matriz .chip{font-size:.64rem;padding:1px 3px}
+}
+@media (max-width:340px){ .grupos{grid-template-columns:1fr} }
+/* Celular deitado: carta deixa de ser fixa para sobrar espaço */
+@media (max-height:500px) and (orientation:landscape){ .carta{position:static} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app" lang="pt-BR"></div>
+
+<footer class="rodape-site">
+  <div class="rs-inner">
+    <div class="rs-autor">
+      <span class="rs-rot">Criador do projeto</span>
+      <strong>Dougllas Diniz</strong>
+      <p>Criei o Classifica Maranhão para ajudar quem estuda para o Concurso Unificado do Maranhão. O uso é livre e gratuito.</p>
+    </div>
+    <div class="rs-pix">
+      <div class="rs-qr" id="pix-qr" role="img" aria-label="QR Code para fazer um Pix ao criador do projeto"></div>
+      <div class="rs-pix-txt">
+        <h2>Gostou? Apoie com um Pix</h2>
+        <p>Se os jogos estão ajudando nos seus estudos, faça um Pix de qualquer valor. O valor de um café já ajuda a manter o conteúdo atualizado com as novas versões das normas e a criar novos jogos. Obrigado pelo apoio!</p>
+        <div class="rs-chave"><span>Chave Pix (e-mail)</span><code id="pix-chave">dmd.dougllas@gmail.com</code></div>
+        <div class="rs-botoes">
+          <button class="btn pri" id="copiar-pix" type="button">Copiar Pix copia e cola</button>
+          <button class="btn" id="copiar-chave" type="button">Copiar chave</button>
+        </div>
+        <p class="rs-aviso" id="pix-aviso" aria-live="polite">Abra o app do seu banco e leia o QR Code, ou copie o código e use a opção Pix copia e cola.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/* ---------- Pix: QR Code e botões de copiar ---------- */
+(function(){
+  const PIX = "00020126440014br.gov.bcb.pix0122dmd.dougllas@gmail.com5204000053039865802BR5914DOUGLLAS DINIZ6006BRASIL62070503***6304DF49";
+  const CHAVE = "dmd.dougllas@gmail.com";
+  const caixa = document.getElementById("pix-qr");
+  try {
+    const q = qrcode(0, "M"); q.addData(PIX); q.make();
+    const n = q.getModuleCount(); let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    caixa.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#ffffff"/><path d="${d}" fill="#000000"/></svg>`;
+  } catch (e) { caixa.hidden = true; }
+  const aviso = document.getElementById("pix-aviso");
+  function copiar(texto, msg, alvoSelecao) {
+    const ok = () => { aviso.textContent = msg; aviso.classList.add("ok"); };
+    const falha = () => {
+      const sel = getSelection(), r = document.createRange();
+      r.selectNodeContents(alvoSelecao); sel.removeAllRanges(); sel.addRange(r);
+      aviso.textContent = "Não deu para copiar automaticamente. O texto está selecionado: copie manualmente.";
+      aviso.classList.remove("ok");
+    };
+    try { navigator.clipboard.writeText(texto).then(ok, falha); } catch (e) { falha(); }
+  }
+  const chaveEl = document.getElementById("pix-chave");
+  document.getElementById("copiar-chave").addEventListener("click", () => copiar(CHAVE, "Chave Pix copiada. Cole no app do seu banco.", chaveEl));
+  document.getElementById("copiar-pix").addEventListener("click", () => {
+    const tmp = document.createElement("span"); tmp.textContent = PIX; tmp.className = "sr"; document.body.append(tmp);
+    copiar(PIX, "Código Pix copia e cola copiado. Cole no app do seu banco.", tmp);
+    setTimeout(() => tmp.remove(), 4000);
+  });
+})();
+</script>
+
+<script>
+/* =====================================================================
+   Conteúdo. Cada jogo: grupos e itens. Item: [referência, texto, grupo].
+   A referência (norma, fonte ou explicação curta) só aparece depois da resposta.
+   Recorte: Conhecimentos Gerais e Auditoria do cargo 32 (Auditor – T.I., STC)
+   do Concurso Unificado do Maranhão, Edital nº 01/2026 (FCC), Anexo V.
+   Textos resumidos com palavras próprias.
+   ===================================================================== */
+const JOGOS = [
+/* ---------------- LÍNGUA PORTUGUESA ---------------- */
+{
+  id:"pt-crase", nome:"Crase", ref:"Emprego do sinal indicativo de crase", ver:"Obrigatória · proibida · facultativa",
+  desc:"Diga se o acento grave é obrigatório, proibido ou facultativo em cada caso. Dica: troque a palavra feminina por uma masculina; se aparecer \"ao\", há crase.",
+  grupos:[["OBR","Crase obrigatória"],["PRO","Crase proibida"],["FAC","Crase facultativa"]],
+  itens:[
+  ["Teste: \"fui ao mercado\"","Fui à feira de manhã.","OBR"],["Locução adverbial feminina","Saiu às pressas da reunião.","OBR"],["Hora determinada","A sessão começa às 14h.","OBR"],["\"À moda de\" subentendido","Pediu um bife à milanesa.","OBR"],["Locução prepositiva feminina","Ficou à espera do resultado.","OBR"],["Preposição + pronome \"aquela\"","Referiu-se àquela proposta.","OBR"],["Pronome relativo \"a qual\" + preposição","Esta é a norma à qual me referi.","OBR"],
+  ["Antes de palavra masculina","Comprou o carro a prazo.","PRO"],["Antes de verbo","Começou a estudar cedo.","PRO"],["Entre palavras repetidas","Ficaram cara a cara.","PRO"],["\"A\" no singular antes de plural","Não dou ouvidos a pessoas mal-intencionadas.","PRO"],["Antes de pronome de tratamento (exceto senhora e senhorita)","Entreguei o relatório a Vossa Excelência.","PRO"],["Antes de \"uma\" (artigo indefinido)","Assistiu a uma palestra.","PRO"],["\"Casa\" no sentido de lar, sem determinante","Voltou a casa depois do expediente.","PRO"],["\"Terra\" em oposição a bordo","Os marinheiros desceram a terra.","PRO"],
+  ["Antes de nome próprio feminino de pessoa","Entreguei o convite a(à) Maria.","FAC"],["Antes de pronome possessivo feminino singular","Fez um pedido a(à) sua chefe.","FAC"],["Depois da preposição \"até\"","Caminhou até a(à) praça.","FAC"]]
+},
+{
+  id:"pt-acentuacao", nome:"Acentuação", ref:"Ortografia e acentuação · Acordo Ortográfico de 1990", ver:"Por que leva (ou não) acento?",
+  desc:"Encaixe cada palavra na regra que explica o acento, ou na lista de palavras que perderam o acento com o Acordo Ortográfico.",
+  grupos:[["PRP","Proparoxítona: todas levam acento"],["OXI","Oxítona terminada em a, e, o, em, ens"],["PAR","Paroxítona terminada em l, n, r, x, ps, ã, ão, i, us, um, ditongo"],["HIA","Hiato com i ou u tônico"],["SEM","Perdeu o acento (Acordo)"]],
+  itens:[
+  ["Proparoxítona","Público","PRP"],["Proparoxítona","Lâmpada","PRP"],["Proparoxítona","Quilômetro","PRP"],["Proparoxítona","Mérito","PRP"],
+  ["Oxítona terminada em -a","Maracujá","OXI"],["Oxítona terminada em -em","Também","OXI"],["Oxítona terminada em -ens","Parabéns","OXI"],["Oxítona terminada em -o","Avô","OXI"],
+  ["Paroxítona terminada em -l","Fácil","PAR"],["Paroxítona terminada em -r","Caráter","PAR"],["Paroxítona terminada em -x","Tórax","PAR"],["Paroxítona terminada em -ão","Órgão","PAR"],["Paroxítona terminada em ditongo","Série","PAR"],["Paroxítona terminada em -us","Vírus","PAR"],
+  ["Hiato: i tônico sozinho na sílaba","Saída","HIA"],["Hiato: u tônico sozinho na sílaba","Baú","HIA"],["Hiato: i tônico seguido de s","Países","HIA"],
+  ["Ditongo aberto em paroxítona","Ideia","SEM"],["Hiato oo","Voo","SEM"],["Hiato ee em verbo","Leem","SEM"],["i/u tônico após ditongo em paroxítona","Feiura","SEM"],["Acento diferencial abolido","Para (verbo parar)","SEM"]]
+},
+{
+  id:"pt-concordancia", nome:"Concordância verbal", ref:"Concordância nominal e verbal", ver:"Singular · plural · as duas formas",
+  desc:"Diga se o verbo destacado deve ficar no singular, ir ao plural ou se a norma-padrão aceita as duas formas.",
+  grupos:[["SIN","Verbo no singular"],["PLU","Verbo no plural"],["AMB","Singular ou plural"]],
+  itens:[
+  ["\"Haver\" = existir é impessoal","HAVIA muitos candidatos na sala.","SIN"],["\"Fazer\" indicando tempo é impessoal","FAZ dez anos que o concurso não abre.","SIN"],["Locução com \"haver\" impessoal: o auxiliar também fica no singular","DEVE HAVER novas vagas.","SIN"],["Índice de indeterminação do sujeito (VTI + se)","PRECISA-SE de auditores.","SIN"],["Sujeito oracional","FALTA concluir os relatórios.","SIN"],["\"Mais de um\" sem ideia de reciprocidade","Mais de um auditor ASSINOU o parecer.","SIN"],
+  ["Partícula apassivadora (VTD + se): sujeito plural","VENDEM-SE casas.","PLU"],["Sujeito posposto plural","CHEGARAM ontem os novos servidores.","PLU"],["\"Existir\" é pessoal, ao contrário de \"haver\"","EXISTEM muitas dúvidas.","PLU"],["Sujeito composto anteposto","O auditor e o gestor ASSINARAM a ata.","PLU"],
+  ["Coletivo partitivo + especificador no plural","A maioria dos candidatos APROVOU / APROVARAM a mudança.","AMB"],["Sujeito composto posposto ao verbo","CHEGOU / CHEGARAM o auditor e a equipe.","AMB"],["Porcentagem seguida de especificador: concorda com o número ou com o especificador","30% do orçamento FOI EXECUTADO / FORAM EXECUTADOS.","AMB"],["\"Um dos que\": o plural é o mais usado, mas o singular também é aceito","Ele foi um dos que mais ESTUDOU / ESTUDARAM.","AMB"]]
+},
+{
+  id:"pt-regencia", nome:"Regência verbal", ref:"Regência nominal e verbal", ver:"Qual preposição o verbo pede?",
+  desc:"Diga qual preposição o verbo pede, na norma-padrão, no sentido indicado. Sem preposição = verbo transitivo direto.",
+  grupos:[["TD","Sem preposição (transitivo direto)"],["A","Preposição \"a\""],["DE","Preposição \"de\""],["EM","Preposição \"em\""],["COM","Preposição \"com\""]],
+  itens:[
+  ["Implicar (acarretar) é transitivo direto","Implicar (no sentido de acarretar): a decisão implicou ___ prejuízos.","TD"],["Namorar","Namorar: ele namora ___ a vizinha.","TD"],["Aspirar (cheirar, inalar)","Aspirar (inalar): aspirou ___ o ar puro.","TD"],["Visar (mirar ou dar visto)","Visar (dar visto): o gerente visou ___ o cheque.","TD"],["Esquecer (não pronominal)","Esquecer: esqueci ___ o nome dele.","TD"],
+  ["Assistir (ver, presenciar)","Assistir (ver): assistimos ___ o jogo.","A"],["Aspirar (desejar, almejar)","Aspirar (desejar): aspira ___ o cargo de auditor.","A"],["Visar (ter como objetivo)","Visar (objetivar): a medida visa ___ a economia.","A"],["Obedecer e desobedecer","Obedecer: obedeça ___ as normas.","A"],["Preferir uma coisa a outra (sem \"do que\")","Preferir: prefiro estudar ___ sair.","A"],["Chegar e ir (destino)","Chegar: chegou ___ o tribunal cedo.","A"],
+  ["Esquecer-se e lembrar-se (pronominais)","Lembrar-se: lembrei-me ___ a reunião.","DE"],["Gostar","Gostar: gosto ___ auditoria.","DE"],["Precisar (necessitar)","Precisar: precisamos ___ mais tempo.","DE"],
+  ["Morar, residir, situar-se","Residir: reside ___ a Rua Grande.","EM"],["Implicar (envolver alguém)","Implicar-se: implicou-se ___ o esquema.","EM"],
+  ["Simpatizar e antipatizar (não são pronominais)","Simpatizar: simpatizo ___ a proposta.","COM"],["Concordar (alguém)","Concordar: concordo ___ você.","COM"]]
+},
+{
+  id:"pt-pontuacao", nome:"Pontuação: a vírgula", ref:"Pontuação", ver:"Obrigatória · proibida · facultativa",
+  desc:"Diga se a vírgula é obrigatória, proibida ou facultativa em cada situação.",
+  grupos:[["OBR","Vírgula obrigatória"],["PRO","Vírgula proibida"],["FAC","Vírgula facultativa"]],
+  itens:[
+  ["Vocativo","Isolar o vocativo: \"Senhores, a sessão está aberta.\"","OBR"],["Aposto explicativo","Isolar o aposto: \"São Luís, capital do Maranhão, foi fundada em 1612.\"","OBR"],["Oração adjetiva explicativa","Isolar a oração adjetiva explicativa: \"Os auditores, que são concursados, têm estabilidade.\"","OBR"],["Conjunção adversativa deslocada","Isolar conjunção deslocada: \"O prazo, porém, acabou.\"","OBR"],["Expressões explicativas","Isolar \"isto é\", \"ou seja\", \"por exemplo\"","OBR"],["Elipse do verbo (zeugma)","Marcar o verbo omitido: \"Eu fiquei com o relatório; ele, com a planilha.\"","OBR"],
+  ["Sujeito e verbo","Separar o sujeito do verbo","PRO"],["Verbo e complemento","Separar o verbo do objeto direto ou indireto","PRO"],["Oração adjetiva restritiva","Isolar oração adjetiva restritiva: \"Os servidores que faltaram serão notificados.\"","PRO"],["Nome e complemento nominal","Separar o nome de seu complemento nominal","PRO"],
+  ["Adjunto adverbial curto deslocado","Separar o adjunto adverbial curto antecipado: \"Ontem(,) saiu o edital.\"","FAC"],["Oração subordinada adverbial posposta","Separar a oração adverbial que vem depois da principal","FAC"]]
+},
+{
+  id:"pt-conectivos", nome:"Conectivos", ref:"Coordenação e subordinação · conectivos", ver:"Conjunção → relação de sentido",
+  desc:"Classifique cada conectivo pela relação de sentido que ele estabelece entre as orações.",
+  grupos:[["ADV","Adversidade (oposição)"],["CON","Conclusão"],["CAU","Causa ou explicação"],["CNC","Concessão"],["CND","Condição"],["FIN","Finalidade"],["CNF","Conformidade"],["PRP","Proporção"],["CSQ","Consequência"]],
+  itens:[
+  ["Coordenativa adversativa","Mas · porém · contudo · todavia · entretanto · no entanto","ADV"],
+  ["Coordenativa conclusiva","Logo · portanto · por isso · por conseguinte","CON"],["Coordenativa conclusiva (posposta ao verbo)","\"Estudou muito; foi, pois, aprovado.\"","CON"],
+  ["Coordenativa explicativa (anteposta ao verbo)","\"Fique, pois o chefe chegou.\"","CAU"],["Subordinativa causal","Porque · visto que · já que · uma vez que (com verbo no indicativo)","CAU"],["Subordinativa causal","Como (no início do período): \"Como chovia, adiaram a visita.\"","CAU"],
+  ["Subordinativa concessiva","Embora · ainda que · mesmo que · conquanto · se bem que","CNC"],["Subordinativa concessiva","Apesar de que · posto que","CNC"],
+  ["Subordinativa condicional","Se · caso · desde que (com subjuntivo) · contanto que · a menos que","CND"],
+  ["Subordinativa final","Para que · a fim de que · que (= para que)","FIN"],
+  ["Subordinativa conformativa","Conforme · consoante · segundo · como (= conforme)","CNF"],
+  ["Subordinativa proporcional","À medida que · à proporção que · quanto mais... mais","PRP"],
+  ["Subordinativa consecutiva","Tão... que · tanto... que · tal... que · de modo que","CSQ"]]
+},
+{
+  id:"pt-se", nome:"Funções do \"se\"", ref:"Pronomes · vozes do verbo · morfossintaxe", ver:"6 funções clássicas",
+  desc:"Diga qual a função da palavra \"se\" em cada frase.",
+  grupos:[["PA","Partícula apassivadora"],["IIS","Índice de indeterminação do sujeito"],["REF","Pronome reflexivo ou recíproco"],["PIV","Parte integrante do verbo"],["CIN","Conjunção integrante"],["CCD","Conjunção condicional"]],
+  itens:[
+  ["VTD + se: dá para passar à voz passiva analítica (\"processos foram analisados\")","Analisaram-se os processos.","PA"],["VTD + se, sujeito \"casas\"","Alugam-se casas na praia.","PA"],["VTD + se","Publicou-se o edital ontem.","PA"],
+  ["VTI + se: sujeito indeterminado, verbo no singular","Precisa-se de auditores.","IIS"],["VI + se","Vive-se bem em São Luís.","IIS"],["Verbo de ligação + se","Estava-se cansado após a prova.","IIS"],
+  ["Ação que recai sobre o próprio sujeito","O candidato olhou-se no espelho.","REF"],["Ação mútua (recíproca)","Os dois servidores cumprimentaram-se.","REF"],
+  ["Verbo essencialmente pronominal","Ele arrependeu-se do que disse.","PIV"],["Verbo pronominal","Queixou-se da demora.","PIV"],
+  ["Introduz oração substantiva (troca por \"isso\")","Perguntou se o relatório estava pronto.","CIN"],["Introduz oração objetiva direta","Não sei se haverá prorrogação.","CIN"],
+  ["Equivale a \"caso\"","Se houver recurso, o prazo será suspenso.","CCD"],["Equivale a \"caso\"","Se estudar, passará.","CCD"]]
+},
+{
+  id:"pt-colocacao", nome:"Colocação pronominal", ref:"Pronomes · norma-padrão", ver:"Próclise · ênclise · mesóclise",
+  desc:"Diga qual colocação do pronome oblíquo átono a norma-padrão exige em cada caso.",
+  grupos:[["PRO","Próclise (antes do verbo)"],["ENC","Ênclise (depois do verbo)"],["MES","Mesóclise (no meio do verbo)"]],
+  itens:[
+  ["Palavra negativa atrai o pronome","\"Não ___ diga isso.\" (Não me diga)","PRO"],["Advérbio sem vírgula atrai o pronome","\"Aqui ___ encontram os documentos.\" (Aqui se encontram)","PRO"],["Pronome relativo atrai","\"O servidor que ___ procurou saiu.\" (que me procurou)","PRO"],["Conjunção subordinativa atrai","\"Embora ___ tenham avisado, ele faltou.\" (Embora o tenham)","PRO"],["Pronome indefinido atrai","\"Alguém ___ chamou.\" (Alguém me chamou)","PRO"],["Frase optativa (desejo)","\"Deus ___ abençoe!\" (Deus o abençoe)","PRO"],["Gerúndio precedido de \"em\"","\"Em ___ tratando de prazos, seja rigoroso.\" (Em se tratando)","PRO"],
+  ["Início de frase: não se começa frase com pronome átono","\"___ disseram que o prazo acabou.\" (Disseram-me)","ENC"],["Imperativo afirmativo","\"Entregue-___ amanhã.\" (Entregue-o)","ENC"],["Gerúndio sem palavra atrativa","\"Saiu, deixando-___ sem resposta.\" (deixando-nos)","ENC"],["Verbo após vírgula ou pausa","\"Ontem, entregaram-___ o parecer.\" (entregaram-me)","ENC"],
+  ["Futuro do presente sem palavra atrativa, em início de oração","\"Entregar-___-ei o relatório amanhã.\" (Entregar-lhe-ei)","MES"],["Futuro do pretérito sem palavra atrativa","\"Dir-___-ia a verdade.\" (Dir-lhe-ia)","MES"]]
+},
+{
+  id:"pt-figuras", nome:"Figuras de linguagem", ref:"Figuras de linguagem · denotação e conotação", ver:"Frase → figura",
+  desc:"Identifique a figura de linguagem predominante em cada frase.",
+  grupos:[["MTF","Metáfora"],["MTN","Metonímia"],["HIP","Hipérbole"],["EUF","Eufemismo"],["ANT","Antítese"],["PAR","Paradoxo"],["PRS","Prosopopeia"],["CAT","Catacrese"],["SIN","Sinestesia"],["IRO","Ironia"]],
+  itens:[
+  ["Comparação implícita, sem \"como\"","\"Aquele auditor é uma rocha.\"","MTF"],["Comparação implícita","\"Meu coração é um balde despejado.\"","MTF"],
+  ["Autor pela obra","\"Li Gonçalves Dias nas férias.\"","MTN"],["Continente pelo conteúdo","\"Bebeu dois copos de suco.\"","MTN"],["Parte pelo todo","\"Faltam braços na lavoura.\"","MTN"],
+  ["Exagero intencional","\"Já falei isso um milhão de vezes.\"","HIP"],
+  ["Suaviza ideia desagradável","\"Ele partiu desta para melhor.\"","EUF"],
+  ["Ideias opostas lado a lado, sem contradição lógica","\"Nasce o sol, e não dura mais que um dia; depois da luz se segue a noite escura.\"","ANT"],
+  ["Ideias opostas que se fundem numa contradição","\"Amor é fogo que arde sem se ver.\"","PAR"],["Contradição aparente","\"Estou cego e vejo.\"","PAR"],
+  ["Ação humana atribuída a ser inanimado","\"O vento sussurrava segredos.\"","PRS"],
+  ["Metáfora desgastada, usada por falta de termo próprio","\"O pé da mesa quebrou.\"","CAT"],["Uso consagrado que perdeu o efeito figurado","\"Embarcou no ônibus.\"","CAT"],
+  ["Mistura de sentidos","\"Sentiu um cheiro doce e quente.\"","SIN"],["Mistura de sentidos","\"Uma voz áspera e fria.\"","SIN"],
+  ["Diz o contrário do que se pensa","\"Que belo serviço: atrasou tudo de novo!\"","IRO"]]
+},
+{
+  id:"pt-formacao", nome:"Formação de palavras", ref:"Elementos estruturais e processos de formação", ver:"Derivação · composição · outros",
+  desc:"Diga por qual processo cada palavra foi formada.",
+  grupos:[["PRE","Derivação prefixal"],["SUF","Derivação sufixal"],["PAS","Derivação parassintética"],["REG","Derivação regressiva"],["IMP","Derivação imprópria"],["JUS","Composição por justaposição"],["AGL","Composição por aglutinação"],["HIB","Hibridismo"]],
+  itens:[
+  ["in- + feliz","Infeliz","PRE"],["re- + fazer","Refazer","PRE"],
+  ["auditor + -ia","Auditoria","SUF"],["feliz + -mente","Felizmente","SUF"],
+  ["a- + noite + -cer, ao mesmo tempo","Anoitecer","PAS"],["en- + trist(e) + -ecer, ao mesmo tempo","Entristecer","PAS"],["es- + claro + -ecer, ao mesmo tempo","Esclarecer","PAS"],
+  ["Substantivo formado do verbo, com redução","Debate (de debater)","REG"],["Redução do verbo","Ataque (de atacar)","REG"],["Redução do verbo","Pesca (de pescar)","REG"],
+  ["Mudança de classe sem alterar a forma","\"O jantar está servido.\"","IMP"],["Adjetivo usado como substantivo","\"O azul do céu.\"","IMP"],
+  ["Palavras unidas sem perda de som","Guarda-chuva","JUS"],["Palavras unidas sem perda de som","Passatempo","JUS"],
+  ["Fusão com perda de fonemas","Planalto (plano + alto)","AGL"],["Fusão com perda de fonemas","Aguardente (água + ardente)","AGL"],["Fusão com perda de fonemas","Embora (em + boa + hora)","AGL"],
+  ["Elementos de línguas diferentes (grego + latim)","Automóvel","HIB"],["Elementos de línguas diferentes (grego + latim)","Sociologia","HIB"]]
+},
+{
+  id:"pt-redacao-oficial", nome:"Redação oficial", ref:"Manual de Redação da Presidência da República, 3ª ed. (2018)", ver:"Tratamento, vocativo e fecho",
+  desc:"Encaixe cada destinatário ou situação no pronome de tratamento ou no fecho indicado pelo Manual de Redação da Presidência da República.",
+  grupos:[["VEX","Vossa Excelência"],["VSA","Vossa Senhoria"],["VMA","Vossa Magnificência"],["RES","Fecho: Respeitosamente"],["ATE","Fecho: Atenciosamente"]],
+  itens:[
+  ["Chefe do Poder Executivo estadual","Governador do Estado","VEX"],["Parlamentares","Deputado estadual","VEX"],["Membros do Judiciário","Desembargador do Tribunal de Justiça","VEX"],["Tribunais de Contas","Conselheiro do Tribunal de Contas do Estado","VEX"],["Executivo municipal","Prefeito municipal","VEX"],["Secretários de Estado","Secretário de Estado da Transparência e Controle","VEX"],
+  ["Demais autoridades e particulares","Chefe de departamento de uma secretaria","VSA"],["Particulares","Cidadão que fez uma consulta ao órgão","VSA"],
+  ["Tratamento próprio da academia","Reitor de universidade","VMA"],
+  ["Autoridade de hierarquia superior","Ofício dirigido ao Presidente da República","RES"],["Hierarquia superior","Comunicação a uma autoridade acima do remetente","RES"],
+  ["Mesma hierarquia","Ofício entre dois secretários de Estado","ATE"],["Hierarquia inferior","Comunicação de um secretário a um servidor subordinado","ATE"],["Particulares","Resposta a um cidadão","ATE"]]
+},
+/* ---------------- GEOGRAFIA E HISTÓRIA DO MARANHÃO ---------------- */
+{
+  id:"ma-territorio", nome:"Território e limites", ref:"Localização, limites e divisão político-administrativa", ver:"Vizinhos e rios de divisa",
+  desc:"Encaixe cada informação no limite ou na característica do território maranhense a que ela se refere.",
+  grupos:[["NOR","Norte: Oceano Atlântico"],["LES","Leste: Piauí"],["OES","Oeste: Pará"],["SUL","Sul e sudoeste: Tocantins"],["GER","Dados gerais do Estado"]],
+  itens:[
+  ["Litoral","Litoral de cerca de 640 km, o segundo maior do Brasil, atrás apenas da Bahia","NOR"],["Golfão Maranhense","Baías de São Marcos e de São José, com a Ilha do Maranhão entre elas","NOR"],
+  ["Rio Parnaíba","O Rio Parnaíba marca toda a divisa","LES"],["Delta do Parnaíba","Delta dividido com o estado vizinho, na foz do rio de divisa","LES"],["Timon","Cidade vizinha a Teresina, do outro lado do rio","LES"],
+  ["Rio Gurupi","O Rio Gurupi marca boa parte da divisa","OES"],["Amazônia","Lado em que a floresta amazônica avança sobre o Maranhão","OES"],
+  ["Rio Tocantins","O Rio Tocantins separa o Maranhão do estado vizinho, junto a Imperatriz e Estreito","SUL"],["Rio Manuel Alves Grande","Afluente do Tocantins que também serve de divisa","SUL"],
+  ["217 municípios","Número de municípios do Estado","GER"],["IBGE","Segundo maior estado do Nordeste em área, atrás da Bahia","GER"],["Meio-Norte","Sub-região de transição entre o Nordeste semiárido e a Amazônia, junto com o Piauí","GER"],["Amazônia Legal","Parte do território (a oeste do meridiano de 44°) integra a Amazônia Legal","GER"],["Ilha do Maranhão (Upaon-Açu)","Abriga São Luís, São José de Ribamar, Paço do Lumiar e Raposa","GER"],["Imperatriz","Segunda maior cidade do Estado, polo do sudoeste maranhense","GER"]]
+},
+{
+  id:"ma-biomas", nome:"Biomas e vegetação", ref:"Aspectos físicos: biomas e domínios de transição", ver:"Onde fica cada paisagem",
+  desc:"Encaixe cada característica no bioma ou ecossistema maranhense correspondente.",
+  grupos:[["AMZ","Amazônia"],["CER","Cerrado"],["COC","Mata dos Cocais (transição)"],["COS","Ecossistemas costeiros"],["CAA","Caatinga"]],
+  itens:[
+  ["Oeste e noroeste","Floresta densa no oeste e noroeste do Estado","AMZ"],["Reserva Biológica do Gurupi","Unidade de conservação que protege um dos últimos grandes trechos de floresta do Estado","AMZ"],["Terras indígenas","Território dos Awá-Guajá e dos Ka'apor, com floresta muito pressionada pelo desmatamento","AMZ"],
+  ["Maior bioma","Bioma que ocupa a maior parte do território maranhense, sobretudo no centro-sul","CER"],["Chapada das Mesas","Parque nacional com chapadas, cachoeiras e veredas, em Carolina","CER"],["MATOPIBA","Fronteira agrícola da soja no sul do Estado, em Balsas","CER"],
+  ["Babaçu","Palmeira símbolo, base da renda das quebradeiras de coco","COC"],["Carnaúba","Palmeira da qual se extrai a cera, comum também no leste","COC"],["Transição","Faixa de palmeiras entre a floresta amazônica, o cerrado e a caatinga","COC"],
+  ["Manguezais","Uma das maiores áreas contínuas de manguezal do Brasil, nas Reentrâncias Maranhenses","COS"],["Dunas e lagoas","Campos de dunas com lagoas de água da chuva nos Lençóis Maranhenses","COS"],["Restinga","Vegetação sobre areia, junto às praias","COS"],
+  ["Menor porção","Bioma de menor área no Estado, no extremo leste, junto à divisa com o Piauí","CAA"]]
+},
+{
+  id:"ma-hidrografia", nome:"Rios do Maranhão", ref:"Hidrografia e principais bacias", ver:"Rio → característica",
+  desc:"Encaixe cada característica no rio maranhense correspondente.",
+  grupos:[["PAR","Parnaíba"],["TOC","Tocantins"],["MEA","Mearim"],["ITA","Itapecuru"],["GUR","Gurupi"],["PRE","Preguiças"]],
+  itens:[
+  ["Divisa leste","Separa o Maranhão do Piauí","PAR"],["Delta","Forma um delta em mar aberto ao desaguar no Atlântico","PAR"],["Usina de Boa Esperança","Hidrelétrica entre Nova Iorque (MA) e Guadalupe (PI)","PAR"],["Rio Balsas","Recebe o Rio Balsas, que banha a cidade de mesmo nome","PAR"],
+  ["Imperatriz","Banha Imperatriz e Estreito, no sudoeste","TOC"],["UHE Estreito","Hidrelétrica na divisa com o estado de mesmo nome do rio","TOC"],
+  ["Pororoca","Famoso pela pororoca, encontro das marés com o rio","MEA"],["Afluentes","Recebe o Pindaré e o Grajaú","MEA"],["Bacia","Maior bacia totalmente maranhense; deságua na Baía de São Marcos","MEA"],
+  ["Abastecimento","Fornece água a São Luís pelo sistema Italuís","ITA"],["Cidades","Banha Caxias, Codó e Itapecuru-Mirim","ITA"],["Foz","Deságua na Baía de São José","ITA"],
+  ["Divisa oeste","Separa o Maranhão do Pará","GUR"],["Reserva Biológica","Dá nome à reserva que protege a Amazônia maranhense","GUR"],
+  ["Lençóis","Corta Barreirinhas e é a principal porta de entrada dos Lençóis Maranhenses","PRE"]]
+},
+{
+  id:"ma-litoral", nome:"Litoral maranhense", ref:"Litoral, ecossistemas costeiros e recursos naturais", ver:"Ocidental · golfão · oriental",
+  desc:"Encaixe cada lugar ou característica no trecho do litoral maranhense em que ele fica.",
+  grupos:[["OCI","Litoral ocidental (Reentrâncias)"],["GOL","Golfão Maranhense"],["ORI","Litoral oriental (Lençóis e Delta)"]],
+  itens:[
+  ["Reentrâncias Maranhenses","Costa muito recortada, com baías, ilhas e manguezais, protegida como sítio Ramsar","OCI"],["Cururupu","Cidade de onde se chega às ilhas e ao Parque Estadual Marinho do Parcel de Manuel Luís","OCI"],["Turiaçu","Município da costa recortada entre o golfão e o Pará","OCI"],
+  ["Baía de São Marcos","Baía de águas profundas onde ficam os portos de Itaqui e Ponta da Madeira","GOL"],["Ilha do Maranhão","Ilha que abriga a capital, entre as baías de São Marcos e de São José","GOL"],["Alcântara","Cidade histórica e centro de lançamento de foguetes, do outro lado da Baía de São Marcos","GOL"],["Baía de São José","Baía a leste da ilha, onde desaguam o Itapecuru e o Munim","GOL"],
+  ["Lençóis Maranhenses","Parque nacional (1981) de dunas e lagoas, Patrimônio Mundial da UNESCO desde 2024","ORI"],["Barreirinhas","Principal cidade de acesso aos Lençóis","ORI"],["Atins e Caburé","Povoados entre o mar e o Rio Preguiças","ORI"],["Delta do Parnaíba","Arquipélago na foz do rio de divisa, em Araioses e Tutóia","ORI"]]
+},
+{
+  id:"ma-economia", nome:"Economia do Maranhão", ref:"Aspectos econômicos, infraestrutura, portos e ferrovias", ver:"Atividade → setor",
+  desc:"Encaixe cada atividade ou lugar no setor da economia maranhense a que ele pertence.",
+  grupos:[["AGR","Agropecuária"],["EXT","Extrativismo vegetal"],["IND","Indústria, mineração e energia"],["LOG","Infraestrutura e logística"],["TUR","Turismo"]],
+  itens:[
+  ["Balsas","Polo da soja no sul do Estado","AGR"],["MATOPIBA","Fronteira agrícola formada por Maranhão, Tocantins, Piauí e Bahia","AGR"],["Pecuária","Rebanho bovino forte no oeste e na região de Açailândia","AGR"],["Baixada","Arroz e pesca nos campos alagados da Baixada Maranhense","AGR"],
+  ["Babaçu","Coleta e quebra do coco babaçu, garantida em alguns municípios pela Lei do Babaçu Livre","EXT"],["Carnaúba","Extração da cera da palmeira","EXT"],["Açaí e juçara","Coleta do fruto da palmeira juçara, muito consumido em São Luís","EXT"],
+  ["Alumar","Grande complexo de alumina e alumínio em São Luís","IND"],["Açailândia","Polo siderúrgico de ferro-gusa","IND"],["Imperatriz","Fábrica de celulose de grande porte","IND"],["Bacia do Parnaíba","Gás natural em terra e termelétricas em Santo Antônio dos Lopes","IND"],
+  ["Estrada de Ferro Carajás","Leva minério de ferro de Carajás (PA) até São Luís","LOG"],["Ferrovia Norte-Sul","Começa em Açailândia e se liga à Estrada de Ferro Carajás","LOG"],["Porto do Itaqui","Porto público de águas profundas na Baía de São Marcos","LOG"],
+  ["Lençóis Maranhenses","Dunas e lagoas em Barreirinhas","TUR"],["Centro Histórico de São Luís","Casarões azulejados tombados como Patrimônio Mundial","TUR"],["Chapada das Mesas","Cachoeiras e chapadas em Carolina e Riachão","TUR"]]
+},
+{
+  id:"ma-povos", nome:"Povos e comunidades tradicionais", ref:"Povos indígenas, quilombolas e populações tradicionais", ver:"Quem é quem",
+  desc:"Encaixe cada povo, comunidade ou característica no grupo a que ele pertence.",
+  grupos:[["TUP","Indígenas de língua tupi"],["TIM","Indígenas timbira (macro-jê)"],["QUI","Comunidades quilombolas"],["TRA","Outras populações tradicionais"]],
+  itens:[
+  ["Guajajara (Tenetehara)","Maior povo indígena do Estado; vivem na TI Araribóia, defendida pelos Guardiões da Floresta","TUP"],["Awá-Guajá","Um dos últimos povos caçadores-coletores do Brasil, com grupos isolados","TUP"],["Ka'apor","Povo da TI Alto Turiaçu, conhecido pela arte plumária","TUP"],["Tupinambá","Povo que vivia na Ilha do Maranhão na chegada dos franceses","TUP"],
+  ["Canela (Ramkokamekrá)","Povo de Fernando Falcão e Barra do Corda, famoso pela corrida de toras","TIM"],["Krikati","Povo da região de Montes Altos e Sítio Novo","TIM"],["Gavião Pukobyê","Povo da região de Amarante do Maranhão","TIM"],
+  ["Alcântara","Território com dezenas de comunidades, afetadas pela instalação do centro de lançamento","QUI"],["Frechal","Em Mirinzal, deu origem a uma reserva extrativista quilombola pioneira no país (1992)","QUI"],["Liberdade","Bairro de São Luís reconhecido como quilombo urbano","QUI"],
+  ["Quebradeiras de coco babaçu","Mulheres extrativistas organizadas em movimento próprio (MIQCB)","TRA"],["Pescadores artesanais","Comunidades das reentrâncias e da Baixada que vivem da pesca","TRA"]]
+},
+{
+  id:"ma-colonizacao", nome:"Colonização e disputas", ref:"Formação histórica: séculos XVI a XVIII", ver:"Fato → episódio",
+  desc:"Encaixe cada fato no episódio da história colonial maranhense a que ele pertence.",
+  grupos:[["FRA","França Equinocial (1612–1615)"],["POR","Retomada portuguesa"],["HOL","Ocupação holandesa (1641–1644)"],["JES","Jesuítas e Antônio Vieira"],["BEC","Revolta de Beckman (1684)"],["POM","Era pombalina"]],
+  itens:[
+  ["Daniel de La Touche","La Ravardière lidera a expedição francesa","FRA"],["8/9/1612","Fundação do forte de Saint-Louis, em homenagem ao rei Luís XIII","FRA"],["Capuchinhos","Claude d'Abbeville e Yves d'Évreux registram a vida dos Tupinambá","FRA"],
+  ["Guaxenduba (1614)","Batalha em que as tropas de Jerônimo de Albuquerque vencem os franceses","POR"],["1615","Rendição francesa a Alexandre de Moura","POR"],["Estado do Maranhão (1621)","Criação de um Estado separado do Estado do Brasil, ligado diretamente a Lisboa","POR"],
+  ["1641","Tropas da Companhia das Índias Ocidentais tomam São Luís","HOL"],["1644","Expulsão dos invasores após levante dos colonos","HOL"],
+  ["Sermão de Santo Antônio aos Peixes (1654)","Pregado em São Luís, critica os colonos","JES"],["Indígenas","Defesa da liberdade dos indígenas contra a escravização pelos colonos","JES"],
+  ["Estanco","Revolta contra o monopólio da Companhia de Comércio do Estado do Maranhão","BEC"],["Manuel Beckman","Líder enforcado em 1685","BEC"],["Expulsão","Os revoltosos expulsam os jesuítas e depõem o governo local","BEC"],
+  ["Companhia Geral do Grão-Pará e Maranhão (1755)","Monopólio criado por Pombal","POM"],["Algodão e arroz","Incentivo ao algodão para exportação, com tráfico de africanos escravizados","POM"],["Expulsão dos jesuítas (1759)","Fim das missões da Companhia de Jesus","POM"]]
+},
+{
+  id:"ma-balaiada", nome:"Balaiada (1838–1841)", ref:"Contexto, causas, personagens e consequências", ver:"4 aspectos da revolta",
+  desc:"Encaixe cada informação no aspecto da Balaiada a que ela se refere.",
+  grupos:[["CAU","Causas e contexto"],["REB","Líderes rebeldes"],["REP","Repressão"],["CON","Desfecho e consequências"]],
+  itens:[
+  ["Pobreza","Miséria de vaqueiros, lavradores e escravizados em meio à crise do algodão","CAU"],["Recrutamento","Recrutamento forçado para as tropas","CAU"],["Bem-te-vis × cabanos","Disputa entre liberais e conservadores pelo poder provincial","CAU"],["Lei dos Prefeitos (1838)","Lei provincial que concentrou poder nas mãos dos conservadores","CAU"],["Período Regencial","Revolta contemporânea da Cabanagem, da Sabinada e da Farroupilha","CAU"],
+  ["Raimundo Gomes","Vaqueiro que iniciou o levante ao invadir a cadeia da Vila da Manga","REB"],["Manuel Francisco dos Anjos Ferreira","O \"Balaio\", fazedor de cestos que deu nome à revolta","REB"],["Negro Cosme","Cosme Bento das Chagas, chefe de milhares de escravizados aquilombados","REB"],["Caxias (1839)","Os rebeldes tomam a cidade, a segunda mais importante da província","REB"],
+  ["Luís Alves de Lima e Silva","Coronel nomeado presidente e comandante das armas da província","REP"],["Barão de Caxias","Título recebido pelo comandante após vencer a revolta","REP"],
+  ["Anistia (1840–1841)","Rendição de parte dos rebeldes livres com o perdão imperial","CON"],["Enforcamento (1842)","Execução de Negro Cosme em Itapecuru-Mirim","CON"],["Divisão","Rebeldes livres abandonam os escravizados, que continuam lutando","CON"]]
+},
+{
+  id:"ma-periodos", nome:"Linha do tempo do Maranhão", ref:"Da colônia ao Maranhão contemporâneo", ver:"Fato → período",
+  desc:"Encaixe cada fato no período da história maranhense em que ele ocorreu.",
+  grupos:[["COL","Colônia (até 1822)"],["IMP","Império (1823–1889)"],["REP","Primeira República (1889–1930)"],["XX","De 1930 a 1985"],["ATU","Redemocratização e atualidade"]],
+  itens:[
+  ["1612","Fundação de São Luís pelos franceses","COL"],["Fins do século XVIII","Auge da exportação de algodão para a Inglaterra","COL"],
+  ["28 de julho de 1823","Adesão do Maranhão à Independência, sob pressão de Lord Cochrane","IMP"],["1838–1841","Balaiada","IMP"],["Atenas Brasileira","São Luís ganha fama literária com Gonçalves Dias, Odorico Mendes e João Lisboa","IMP"],["1881","Publicação de O Mulato, de Aluísio Azevedo","IMP"],
+  ["Indústria têxtil","Surto de fábricas de tecidos em São Luís, Caxias e Codó após a abolição","REP"],["Benedito Leite","Oligarquia que dominou a política estadual no início do século","REP"],["Urbano Santos","Maranhense eleito vice-presidente da República (1914–1918)","REP"],
+  ["Vitorino Freire","Chefe político que dominou o Estado entre 1945 e 1965","XX"],["Greve de 1951","Mobilização em São Luís contra a posse de Eugênio Barros","XX"],["1966","José Sarney assume o governo com o programa \"Maranhão Novo\"","XX"],["Anos 1980","Programa Grande Carajás, Alumar e Estrada de Ferro Carajás","XX"],
+  ["1985","José Sarney assume a Presidência da República","ATU"],["1994","Roseana Sarney, primeira mulher eleita governadora no Brasil","ATU"],["1997","Centro Histórico de São Luís vira Patrimônio Mundial","ATU"],["2003","Explosão do VLS no Centro de Lançamento de Alcântara mata 21 pessoas","ATU"],["2019","Bumba meu boi do Maranhão vira Patrimônio Imaterial da Humanidade","ATU"]]
+},
+{
+  id:"ma-cultura", nome:"Cultura maranhense", ref:"Manifestações culturais e patrimônio", ver:"Característica → manifestação",
+  desc:"Encaixe cada característica na manifestação cultural maranhense correspondente.",
+  grupos:[["BOI","Bumba meu boi"],["TCR","Tambor de Crioula"],["TMI","Tambor de Mina"],["REG","Reggae"],["DIV","Festa do Divino"],["CAC","Cacuriá"]],
+  itens:[
+  ["Sotaques","Matraca, zabumba, orquestra, baixada e costa de mão","BOI"],["Pai Francisco e Mãe Catirina","Auto em que o vaqueiro mata o boi para atender ao desejo da mulher grávida","BOI"],["UNESCO (2019)","Patrimônio Cultural Imaterial da Humanidade","BOI"],["São João","Brincadeira que domina as festas juninas","BOI"],
+  ["Punga","Umbigada entre as coreiras, que dançam na roda","TCR"],["São Benedito","Dança de devoção ao santo, com três tambores tocados por homens","TCR"],["IPHAN (2007)","Registrado como patrimônio imaterial do Brasil","TCR"],
+  ["Casa das Minas","Templo jeje de culto aos voduns, em São Luís","TMI"],["Casa de Nagô","Um dos mais antigos terreiros da capital","TMI"],
+  ["Jamaica Brasileira","Apelido de São Luís ligado a esse ritmo","REG"],["Radiolas","Paredões de som que animam as festas","REG"],["Museu (2018)","Primeiro museu dedicado ao ritmo fora da Jamaica","REG"],
+  ["Alcântara","Festa com império, mordomos e caixeiras","DIV"],["Caixeiras","Mulheres que tocam caixas e cantam na festa","DIV"],
+  ["Dona Teté","Grande divulgadora dessa dança de roda","CAC"],["Roda sensual","Dança de pares em roda, ao som de caixas, nascida após a festa do Divino","CAC"]]
+},
+{
+  id:"ma-literatura", nome:"Literatura e personalidades", ref:"Literatura e personalidades maranhenses", ver:"Autor → movimento",
+  desc:"Encaixe cada escritor maranhense no movimento ou período literário a que sua obra mais conhecida pertence.",
+  grupos:[["ROM","Romantismo"],["NAT","Realismo e Naturalismo"],["PAR","Parnasianismo"],["PRM","Pré-Modernismo e Modernismo"],["CON","Pós-1945 e contemporâneos"]],
+  itens:[
+  ["Gonçalves Dias","Canção do Exílio e poesia indianista; nasceu em Caxias","ROM"],["Maria Firmina dos Reis","Úrsula (1859), romance abolicionista de autora negra","ROM"],["Sousândrade","O Guesa, poema longo e inovador, redescoberto no século XX","ROM"],
+  ["Aluísio Azevedo","O Mulato (1881) e O Cortiço","NAT"],["Artur Azevedo","Comédias de costumes no teatro, como A Capital Federal","NAT"],
+  ["Raimundo Correia","As Pombas; integrou a \"tríade\" com Bilac e Alberto de Oliveira","PAR"],
+  ["Graça Aranha","Canaã (1902); participou da Semana de Arte Moderna de 1922","PRM"],
+  ["Ferreira Gullar","Poema Sujo (1976) e o Neoconcretismo","CON"],["Josué Montello","Os Tambores de São Luís (1975)","CON"],["Nauro Machado","Poeta de São Luís com dezenas de livros","CON"]]
+},
+/* ---------------- AUDITORIA GOVERNAMENTAL ---------------- */
+{
+  id:"aud-tipos", nome:"Tipos de auditoria", ref:"ISSAI 100 · NBASP · TCU", ver:"Conformidade · operacional · financeira",
+  desc:"Encaixe cada característica no tipo de auditoria do setor público a que ela se refere.",
+  grupos:[["CNF","Auditoria de conformidade"],["OPE","Auditoria operacional"],["FIN","Auditoria financeira"]],
+  itens:[
+  ["ISSAI 400","Verifica se atos e procedimentos seguem leis, regulamentos e contratos","CNF"],["Critérios","Testa legalidade e legitimidade dos atos de gestão","CNF"],["Exemplo","Exame da regularidade de uma licitação","CNF"],
+  ["ISSAI 300","Avalia economicidade, eficiência, eficácia e efetividade","OPE"],["Exemplo","Avaliação dos resultados de um programa de governo","OPE"],["Recomendações","Busca melhorar o desempenho, em vez de emitir opinião padronizada","OPE"],["Critérios","Critérios costumam ser construídos durante o trabalho, com mais julgamento","OPE"],
+  ["ISSAI 200","Verifica se as demonstrações contábeis estão livres de distorção relevante","FIN"],["Opinião","Resultado em opinião (parecer) sobre as demonstrações","FIN"],["Estrutura de relatório","Usa a estrutura de relatório financeiro aplicável como critério","FIN"]]
+},
+{
+  id:"aud-dimensoes", nome:"Dimensões do desempenho", ref:"Auditoria operacional · TCU", ver:"Os \"4 Es\" e a equidade",
+  desc:"Encaixe cada descrição na dimensão de desempenho avaliada em auditoria operacional.",
+  grupos:[["ECO","Economicidade"],["EFI","Eficiência"],["EFC","Eficácia"],["EFT","Efetividade"],["EQU","Equidade"]],
+  itens:[
+  ["Custo dos insumos","Adquirir os recursos ao menor custo, sem perder qualidade","ECO"],["Exemplo","Comprar o mesmo medicamento por preço menor","ECO"],
+  ["Produtos ÷ insumos","Relação entre produtos entregues e recursos usados","EFI"],["Exemplo","Atender mais pacientes com a mesma equipe","EFI"],
+  ["Metas","Grau de alcance das metas de produtos ou serviços programados","EFC"],["Exemplo","Construir as 50 escolas previstas no prazo","EFC"],
+  ["Impacto","Mudança real provocada na sociedade, nos objetivos finais da política","EFT"],["Exemplo","Queda da mortalidade infantil após o programa","EFT"],
+  ["Justiça distributiva","Tratar desigualmente os desiguais na oferta de serviços","EQU"],["Exemplo","Direcionar o serviço às regiões mais vulneráveis","EQU"]]
+},
+{
+  id:"aud-principios", nome:"Princípios éticos e profissionais", ref:"Normas de auditoria · IPPF/IIA · NBASP", ver:"Conceito → princípio",
+  desc:"Encaixe cada descrição no princípio ou atitude profissional do auditor.",
+  grupos:[["IND","Independência"],["OBJ","Objetividade"],["CET","Ceticismo profissional"],["JUL","Julgamento profissional"],["SIG","Sigilo profissional"],["ZEL","Zelo e competência"]],
+  itens:[
+  ["Estrutural","Ausência de vínculos que ameacem a atuação imparcial da unidade de auditoria","IND"],["Reporte","Auditoria reporta-se ao mais alto nível da organização","IND"],
+  ["Mental","Atitude imparcial, sem conflito de interesses e sem subordinar seu julgamento ao de outros","OBJ"],["Avaliar o próprio trabalho","Não auditar atividade pela qual foi responsável no último ano","OBJ"],
+  ["Mente questionadora","Atitude alerta a condições que indiquem erro ou fraude","CET"],["Evidência","Não aceitar afirmações sem evidência suficiente","CET"],
+  ["Decisões informadas","Aplicar conhecimento e experiência para decidir o curso de ação adequado","JUL"],["Materialidade","Usado para definir materialidade e risco","JUL"],
+  ["Confidencialidade","Não divulgar informações obtidas no trabalho sem autorização, salvo obrigação legal","SIG"],
+  ["Cuidado devido","Agir com diligência, mas sem garantia de infalibilidade","ZEL"],["Atualização","Manter conhecimentos e habilidades por desenvolvimento contínuo","ZEL"]]
+},
+{
+  id:"aud-tres-linhas", nome:"Modelo das três linhas", ref:"IIA (2020)", ver:"Papéis na governança",
+  desc:"Encaixe cada papel ou exemplo no ator do Modelo das Três Linhas do IIA (2020).",
+  grupos:[["GOV","Órgão de governança"],["L1","1ª linha: gestão"],["L2","2ª linha: apoio e monitoramento"],["L3","3ª linha: auditoria interna"],["EXT","Avaliação externa"]],
+  itens:[
+  ["Accountability","Presta contas às partes interessadas pela supervisão da organização","GOV"],["Conselho","Define o apetite a risco e supervisiona a gestão","GOV"],
+  ["Dona dos riscos","Entrega produtos e serviços e gerencia os riscos do dia a dia","L1"],["Controles","Mantém os controles internos nas operações","L1"],
+  ["Especialistas","Gestão de riscos, conformidade (compliance) e controles internos","L2"],["Apoio","Oferece expertise e questiona a gestão sobre riscos","L2"],
+  ["Independência","Avaliação e assessoria independentes e objetivas","L3"],["Reporte","Reporta-se ao órgão de governança","L3"],["Setor público estadual","Órgão central de auditoria interna do Executivo, como a STC no Maranhão","L3"],
+  ["Tribunal de Contas","Controle externo, fora da estrutura da organização","EXT"],["Auditor independente","Auditoria das demonstrações por firma externa","EXT"]]
+},
+{
+  id:"aud-coso", nome:"COSO: 5 componentes", ref:"COSO Controle Interno – Estrutura Integrada (2013)", ver:"17 princípios",
+  desc:"Encaixe cada princípio do COSO 2013 no componente de controle interno a que ele pertence.",
+  grupos:[["AMB","Ambiente de controle"],["RIS","Avaliação de riscos"],["ATV","Atividades de controle"],["INF","Informação e comunicação"],["MON","Atividades de monitoramento"]],
+  itens:[
+  ["Princípio 1","Compromisso com a integridade e os valores éticos","AMB"],["Princípio 2","Independência da estrutura de governança na supervisão do controle","AMB"],["Princípio 3","Estruturas, níveis de autoridade e responsabilidades","AMB"],["Princípio 4","Compromisso de atrair, desenvolver e reter talentos competentes","AMB"],["Princípio 5","Responsabilização das pessoas por suas obrigações de controle","AMB"],
+  ["Princípio 6","Objetivos claros que permitam identificar riscos","RIS"],["Princípio 7","Identificar e analisar riscos aos objetivos","RIS"],["Princípio 8","Considerar o potencial de fraude","RIS"],["Princípio 9","Identificar e avaliar mudanças significativas","RIS"],
+  ["Princípio 10","Selecionar e desenvolver atividades que reduzam riscos","ATV"],["Princípio 11","Controles gerais sobre a tecnologia","ATV"],["Princípio 12","Implantar controles por meio de políticas e procedimentos","ATV"],
+  ["Princípio 13","Obter e usar informações relevantes e de qualidade","INF"],["Princípio 14","Comunicar internamente objetivos e responsabilidades","INF"],["Princípio 15","Comunicar-se com partes externas","INF"],
+  ["Princípio 16","Avaliações contínuas e/ou independentes","MON"],["Princípio 17","Avaliar e comunicar deficiências a tempo","MON"]]
+},
+{
+  id:"aud-risco", nome:"Risco de auditoria", ref:"NBC TA 200 e 315", ver:"Inerente · controle · detecção",
+  desc:"Encaixe cada descrição no componente do risco de auditoria. Risco de auditoria = risco de distorção relevante (inerente × controle) × risco de detecção.",
+  grupos:[["INE","Risco inerente"],["CTR","Risco de controle"],["DET","Risco de detecção"]],
+  itens:[
+  ["Antes dos controles","Suscetibilidade a distorção relevante sem considerar os controles","INE"],["Exemplo","Transações complexas, estimativas e operações em espécie","INE"],["Natureza da conta","Depende da natureza da atividade ou do saldo","INE"],
+  ["Falha do controle","Os controles internos não evitarem ou não detectarem a distorção a tempo","CTR"],["Exemplo","Ausência de segregação de funções","CTR"],["Avaliação","Avaliado pelo auditor, mas não controlado por ele","CTR"],
+  ["Procedimentos do auditor","Os procedimentos do auditor não detectarem a distorção existente","DET"],["Único controlável","É o único componente que o auditor gerencia diretamente","DET"],["Relação inversa","Quanto maior o risco de distorção relevante, menor deve ser este risco, com mais testes substantivos","DET"]]
+},
+{
+  id:"aud-procedimentos", nome:"Técnicas de auditoria", ref:"NBC TA 500 · Manuais de auditoria", ver:"Procedimento → técnica",
+  desc:"Encaixe cada procedimento na técnica de auditoria correspondente.",
+  grupos:[["INS","Inspeção"],["OBS","Observação"],["IND","Indagação"],["CNF","Confirmação externa"],["REC","Recálculo"],["REE","Reexecução"],["ANA","Procedimentos analíticos"]],
+  itens:[
+  ["Documentos","Exame de contratos, notas fiscais e registros","INS"],["Ativo físico","Exame físico de bens, como veículos e equipamentos","INS"],
+  ["Acompanhar","Ver um processo sendo executado, como a contagem do estoque","OBS"],
+  ["Entrevista","Buscar informações com pessoas de dentro ou de fora da entidade","IND"],["Questionário","Aplicar questionário aos gestores","IND"],
+  ["Circularização","Resposta direta de terceiro ao auditor, como banco ou fornecedor","CNF"],
+  ["Conferência matemática","Verificar a exatidão de cálculos, como somas e depreciação","REC"],
+  ["Refazer o controle","Executar de novo, de forma independente, um controle da entidade","REE"],["Exemplo","Refazer a conciliação bancária feita pela entidade","REE"],
+  ["Tendências","Comparar dados e índices para achar variações inesperadas","ANA"],["Exemplo","Comparar a despesa de energia mês a mês com o consumo","ANA"]]
+},
+{
+  id:"aud-testes", nome:"Testes de controle × substantivos", ref:"NBC TA 330", ver:"Natureza do teste",
+  desc:"Diga se cada procedimento é um teste de controle ou um procedimento substantivo (de detalhes ou analítico).",
+  grupos:[["CTR","Teste de controle"],["SDE","Substantivo: teste de detalhes"],["SAN","Substantivo: analítico"]],
+  itens:[
+  ["Eficácia operacional","Verificar se as compras foram aprovadas pela alçada correta ao longo do ano","CTR"],["Segregação","Verificar se quem cadastra fornecedor não aprova pagamento","CTR"],["Acessos","Testar se usuários desligados tiveram os acessos revogados","CTR"],
+  ["Saldos","Confirmar o saldo de contas a receber com os devedores","SDE"],["Documentos de suporte","Conferir notas fiscais que sustentam uma amostra de despesas","SDE"],["Inventário","Contar fisicamente os bens registrados no patrimônio","SDE"],
+  ["Expectativa","Comparar a folha de pagamento com o número de servidores × salário médio","SAN"],["Variação","Analisar a variação da receita em relação ao ano anterior","SAN"]]
+},
+{
+  id:"aud-evidencias", nome:"Evidências de auditoria", ref:"NBC TA 500 · NAT/TCU", ver:"Suficiência · adequação",
+  desc:"Encaixe cada descrição no atributo da evidência de auditoria.",
+  grupos:[["SUF","Suficiência (quantidade)"],["REL","Relevância (adequação)"],["CON","Confiabilidade (adequação)"],["DOC","Documentação (papéis de trabalho)"]],
+  itens:[
+  ["Quantidade","Medida da quantidade de evidência necessária","SUF"],["Amostra","Depende do risco e da qualidade da evidência obtida","SUF"],
+  ["Ligação com o objetivo","Relação lógica entre a evidência e a questão de auditoria","REL"],["Exemplo","Teste de pagamentos não prova que todos os passivos foram registrados","REL"],
+  ["Fonte externa","Evidência de fonte independente é mais confiável","CON"],["Obtida diretamente","Evidência obtida diretamente pelo auditor vale mais que a obtida indiretamente","CON"],["Original","Documento original vale mais que cópia ou fax","CON"],["Escrita","Evidência documental vale mais que uma declaração verbal","CON"],
+  ["Papéis de trabalho","Registro dos procedimentos, evidências e conclusões que permite a revisão por outro auditor","DOC"],["Guarda","Preservação dos papéis pelo prazo previsto nas normas","DOC"]]
+},
+{
+  id:"aud-achados", nome:"Elementos do achado", ref:"Normas de Auditoria do TCU (NAT)", ver:"Critério · condição · causa · efeito",
+  desc:"Encaixe cada descrição no elemento do achado de auditoria.",
+  grupos:[["CRI","Critério (o que deveria ser)"],["CND","Condição (o que é)"],["CAU","Causa (por que aconteceu)"],["EFE","Efeito (consequência)"],["REC","Recomendação ou determinação"]],
+  itens:[
+  ["Padrão","Lei, norma, contrato ou boa prática usada como referência","CRI"],["Exemplo","\"A Lei 14.133 exige pesquisa de preços\"","CRI"],
+  ["Situação encontrada","Situação constatada pelo auditor, com evidências","CND"],["Exemplo","\"A compra foi feita sem pesquisa de preços\"","CND"],
+  ["Origem","Razão da divergência entre o que é e o que deveria ser","CAU"],["Exemplo","\"Falta de manual e de capacitação da equipe\"","CAU"],["Tratamento","Elemento que a recomendação deve atacar","CAU"],
+  ["Resultado","Consequência real ou potencial da divergência","EFE"],["Exemplo","\"Risco de sobrepreço e prejuízo ao erário\"","EFE"],
+  ["Proposta","Medida para corrigir a causa e evitar que o problema volte","REC"],["Monitoramento","Depois, acompanhada por plano de ação","REC"]]
+},
+{
+  id:"aud-irregularidades", nome:"Fraudes e irregularidades", ref:"NBC TA 240 · Lei 14.133/2021, art. 6º · Lei 12.813/2013", ver:"Situação → classificação",
+  desc:"Encaixe cada situação na classificação adequada.",
+  grupos:[["ERR","Erro"],["FRA","Fraude"],["SOB","Sobrepreço"],["SUP","Superfaturamento"],["CDI","Conflito de interesses"],["IMP","Impropriedade"]],
+  itens:[
+  ["Sem intenção","Lançamento contábil errado por descuido","ERR"],["Sem intenção","Aplicação equivocada de uma norma contábil","ERR"],
+  ["Intenção","Ato intencional para obter vantagem indevida ou ilegal","FRA"],["Exemplo","Notas fiscais frias para justificar pagamento","FRA"],
+  ["Art. 6º, LVI","Preço orçado ou contratado acima do referencial de mercado","SOB"],
+  ["Art. 6º, LVII","Dano efetivo ao patrimônio, como pagamento por medição a maior","SUP"],["Qualidade","Pagar por material de qualidade superior e receber inferior","SUP"],["Jogo de planilha","Alteração de quantitativos que quebra o equilíbrio do contrato a favor do contratado","SUP"],
+  ["Lei 12.813/2013","Interesse privado que compromete o interesse coletivo ou o desempenho da função","CDI"],["Exemplo","Servidor fiscaliza contrato com empresa da qual é sócio","CDI"],
+  ["Falha formal","Falha formal sem dano ao erário, que leva a contas regulares com ressalva","IMP"]]
+},
+{
+  id:"aud-controle", nome:"Controle interno, externo e social", ref:"CF/88, arts. 70, 71 e 74 · Constituição do Maranhão", ver:"Quem controla o quê",
+  desc:"Encaixe cada competência ou característica na forma de controle correspondente. No Estado, a lógica se repete: Assembleia Legislativa, TCE-MA e controle interno de cada Poder.",
+  grupos:[["LEG","Controle externo: Legislativo"],["TC","Controle externo: Tribunal de Contas"],["INT","Controle interno (art. 74)"],["SOC","Controle social"]],
+  itens:[
+  ["Art. 49, IX","Julgar as contas anuais do chefe do Executivo","LEG"],["Art. 71, §1º","Sustar contrato irregular, cabendo ao Tribunal decidir se o Legislativo não agir em 90 dias","LEG"],
+  ["Art. 71, I","Emitir parecer prévio sobre as contas do chefe do Executivo em 60 dias","TC"],["Art. 71, II","Julgar as contas dos administradores e responsáveis por dinheiro público","TC"],["Art. 71, III","Apreciar a legalidade de admissões e aposentadorias para registro","TC"],["Art. 71, X","Sustar ato irregular se o órgão não corrigir no prazo","TC"],["Art. 71, §3º","Decisões que imputam débito ou multa têm eficácia de título executivo","TC"],
+  ["Art. 74, I","Avaliar o cumprimento das metas do plano plurianual","INT"],["Art. 74, II","Comprovar a legalidade e avaliar a eficácia e a eficiência da gestão","INT"],["Art. 74, IV","Apoiar o controle externo","INT"],["Art. 74, §1º","Deve dar ciência das irregularidades ao Tribunal, sob pena de responsabilidade solidária","INT"],["STC-MA","Órgão central do sistema de controle interno do Executivo estadual","INT"],
+  ["Art. 74, §2º","Qualquer cidadão, partido, associação ou sindicato pode denunciar irregularidades ao Tribunal","SOC"],["Lei 12.527/2011","Pedido de acesso à informação feito por qualquer pessoa","SOC"],["Conselhos","Conselhos de políticas públicas que acompanham a aplicação dos recursos","SOC"]]
+},
+{
+  id:"aud-servicos", nome:"Avaliação, consultoria e apuração", ref:"Referencial Técnico da Auditoria Interna Governamental (IN SFC 3/2017) · item 15 do edital", ver:"Forma de atuação",
+  desc:"Encaixe cada característica na forma de atuação da auditoria interna governamental, ou na atividade correcional, que fica fora da auditoria.",
+  grupos:[["AVA","Avaliação"],["CON","Consultoria"],["APU","Apuração"],["COR","Atividade correcional (fora da auditoria)"]],
+  itens:[
+  ["Opinião independente","Exame objetivo de evidências para opinar sobre governança, riscos e controles","AVA"],["Critérios","Compara a situação com critérios de desempenho ou de conformidade","AVA"],
+  ["Demanda da gestão","Natureza e escopo acordados com quem pediu o trabalho","CON"],["Formas","Assessoramento, aconselhamento, treinamento e facilitação","CON"],["Salvaguarda","O auditor não assume responsabilidades de gestão","CON"],
+  ["Fatos e hipóteses","Delimitar fatos supostamente irregulares e planejar diligências","APU"],["Provas","Reunir e preservar elementos probatórios e estimar possíveis prejuízos","APU"],["Encaminhamento","Comunicar os resultados às instâncias competentes","APU"],
+  ["PAD e sindicância","Apurar responsabilidade disciplinar de servidor","COR"],["Sanção","Processo sancionador com contraditório e ampla defesa que pode resultar em penalidade","COR"]]
+},
+{
+  id:"aud-governanca", nome:"Governança pública", ref:"Decreto 9.203/2017 · Referencial Básico de Governança do TCU", ver:"Mecanismos e princípios",
+  desc:"Encaixe cada prática no mecanismo de governança do TCU (liderança, estratégia ou controle) ou indique se é princípio da governança pública do Decreto 9.203/2017.",
+  grupos:[["LID","Mecanismo: liderança"],["EST","Mecanismo: estratégia"],["CTR","Mecanismo: controle"],["PRI","Princípio (Decreto 9.203)"]],
+  itens:[
+  ["Pessoas","Escolher líderes por competência e avaliar seu desempenho","LID"],["Comportamento","Código de ética e conduta da alta administração","LID"],["Sistema de governança","Definir papéis e instâncias de governança","LID"],
+  ["Partes interessadas","Relacionar-se com as partes interessadas","EST"],["Plano","Estabelecer a estratégia da organização","EST"],["Transorganizacional","Alinhar políticas entre órgãos","EST"],
+  ["Riscos","Gestão de riscos","CTR"],["Auditoria","Auditoria interna","CTR"],["Prestação de contas","Accountability e transparência","CTR"],
+  ["Art. 3º","Capacidade de resposta","PRI"],["Art. 3º","Integridade","PRI"],["Art. 3º","Confiabilidade","PRI"],["Art. 3º","Melhoria regulatória","PRI"]]
+}
+];
+
+/* Blocos e seções do menu */
+const BLOCOS = [
+  { id:"port", nome:"Língua Portuguesa", sig:"PORT", desc:"Crase, acentuação, concordância, regência, pontuação, conectivos, funções do \"se\", colocação pronominal, figuras, formação de palavras e redação oficial.",
+    secoes:[
+      ["Ortografia e acentuação",["pt-crase","pt-acentuacao"]],
+      ["Sintaxe",["pt-concordancia","pt-regencia","pt-pontuacao","pt-conectivos","pt-se","pt-colocacao"]],
+      ["Semântica, morfologia e redação oficial",["pt-figuras","pt-formacao","pt-redacao-oficial"]]]},
+  { id:"ma", nome:"Geografia e História do Maranhão", sig:"MA", desc:"Território, biomas, rios, litoral, economia, povos tradicionais, colonização, Balaiada, linha do tempo, cultura e literatura maranhense.",
+    secoes:[
+      ["Geografia",["ma-territorio","ma-biomas","ma-hidrografia","ma-litoral","ma-economia","ma-povos"]],
+      ["História",["ma-colonizacao","ma-balaiada","ma-periodos"]],
+      ["Cultura e literatura",["ma-cultura","ma-literatura"]]]},
+  { id:"aud", nome:"Auditoria Governamental", sig:"AUD", desc:"Tipos de auditoria, princípios, três linhas, COSO, risco, técnicas, testes, evidências, achados, fraudes, controle interno e externo e governança.",
+    secoes:[
+      ["Fundamentos e normas",["aud-tipos","aud-dimensoes","aud-principios"]],
+      ["Riscos e controles internos",["aud-tres-linhas","aud-coso","aud-risco"]],
+      ["Execução: técnicas, evidências e achados",["aud-procedimentos","aud-testes","aud-evidencias","aud-achados","aud-irregularidades"]],
+      ["Auditoria governamental e controle",["aud-controle","aud-servicos","aud-governanca"]]]}
+];
+const blocoDoJogo = id => BLOCOS.find(b=>b.secoes.some(([,ids])=>ids.includes(id)));
+const jogosDoBloco = b => b.secoes.flatMap(([,ids])=>ids);
+
+/* ---------- Armazenamento local (protegido) ---------- */
+const guarda = {
+  ler(k,padrao){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):padrao }catch{ return padrao } },
+  gravar(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch{} }
+};
+const chaveResultado = id => "maranhao:res:"+id;
+const chaveErros = id => "maranhao:erros:"+id;
+
+/* ---------- Utilidades ---------- */
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const el = (tag, attrs={}, ...filhos) => {
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==="class") e.className=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v);
+    else if(v!==false && v!=null) e.setAttribute(k,v===true?"":v);
+  }
+  for(const f of filhos.flat()) if(f!=null) e.append(f.nodeType?f:document.createTextNode(f));
+  return e;
+};
+const embaralhar = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a };
+const fmtTempo = s => Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const fmtData = iso => { const d=new Date(iso); return isNaN(d)?"":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit"}) };
+const rotulo = it => it[0] ? it[0]+" · "+it[1] : it[1];
+const telaLarga = () => matchMedia("(min-width:900px)").matches;
+
+/* ---------- Tema (mesma escolha das outras páginas) ---------- */
+function alternarTema(){
+  const r=document.documentElement;
+  const escuro = r.dataset.theme ? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = escuro?"light":"dark";
+  try{ localStorage.setItem("memti-theme",r.dataset.theme) }catch{}
+}
+const botaoTema = () => el("button",{class:"btn btn-tema",type:"button","aria-label":"Alternar tema",title:"Alternar tema",onclick:alternarTema},"🌓",el("span",{class:"rot"},"Tema"));
+
+/* ---------- Menu inicial: os três blocos ---------- */
+function telaInicio(){
+  pararRelogio();
+  document.title="Classifica Maranhão";
+  app.replaceChildren(
+    el("header",{class:"topo"},
+      el("div",{class:"topo-linha"},
+        el("a",{class:"voltar",href:"index.html"},"← Games TI"),
+        botaoTema()),
+      el("h1",{},"Classifica ",el("span",{},"Maranhão")),
+      el("p",{},"Concurso Unificado do Maranhão (FCC, Edital nº 01/2026): Língua Portuguesa, Geografia e História do Maranhão e Auditoria Governamental, conforme o conteúdo do cargo de Auditor – T.I. da STC. Escolha um bloco e um assunto. Aparece um item por vez e você toca no grupo a que ele pertence. Se errar, o item volta para o fim da fila.")),
+    el("div",{class:"blocos"}, BLOCOS.map(b=>{
+      const ids=jogosDoBloco(b), feitos=ids.filter(id=>guarda.ler(chaveResultado(id),null)).length;
+      return el("a",{class:"bloco",href:"#"+b.id},
+        el("span",{class:"bloco-sig"},b.sig),
+        el("h2",{},b.nome),
+        el("p",{},b.desc),
+        el("div",{class:"rodape"},el("span",{},el("b",{},ids.length)," jogos"),el("span",{},feitos?`${feitos} já jogados`:"Nenhum jogado ainda")));
+    })),
+    el("p",{class:"nota"},"Conteúdo organizado a partir do Anexo V do Edital nº 01/2026 do Concurso Unificado do Maranhão. Os textos foram resumidos com palavras próprias para caber nas cartas e não substituem o estudo das normas e da bibliografia. A referência aparece depois de cada resposta e no gabarito. Algumas classificações variam entre autores e bancas. Seu progresso fica salvo apenas neste navegador.")
+  );
+  scrollTo(0,0);
+}
+
+/* ---------- Menu de um bloco ---------- */
+function ficha(j){
+  const r=guarda.ler(chaveResultado(j.id),null);
+  return el("a",{class:"ficha",href:"#"+j.id},
+    el("div",{class:"linha1"},el("h2",{},j.nome),el("span",{class:"ver"},j.itens.length+" itens")),
+    el("span",{class:"era"},j.ref),
+    el("p",{},j.desc),
+    el("div",{class:"rodape"},
+      el("span",{},j.ver),
+      r?el("span",{},"Último: ",el("b",{},`${Math.round(100*r.acertos/(r.acertos+r.erros||1))}%`)," em ",fmtData(r.data)):el("span",{},"Ainda não jogado")));
+}
+function telaBloco(b){
+  pararRelogio();
+  document.title="Classifica Maranhão · "+b.nome;
+  app.replaceChildren(
+    el("header",{class:"topo"},
+      el("div",{class:"topo-linha"},
+        el("a",{class:"voltar",href:"#"},"← Blocos"),
+        botaoTema()),
+      el("h1",{},b.nome),
+      el("p",{},b.desc)),
+    ...b.secoes.map(([titulo,ids])=>el("section",{class:"secao"},
+      el("h2",{class:"secao-tit"},titulo),
+      el("div",{class:"grade"}, ids.map(id=>JOGOS.find(j=>j.id===id)).filter(Boolean).map(ficha))))
+  );
+  scrollTo(0,0);
+}
+
+/* ---------- Jogo ---------- */
+let J=null, estado=null, relogio=null, espera=null;
+function pararRelogio(){ clearInterval(relogio); relogio=null; clearTimeout(espera); espera=null }
+
+function iniciar(jogo, ordem="aleatoria"){
+  pararRelogio();
+  const errosHist = guarda.ler(chaveErros(jogo.id),{});
+  const fila = embaralhar(jogo.itens.map((_,i)=>i));
+  if(ordem==="fracos") fila.sort((a,b)=>(errosHist[jogo.itens[b][1]]||0)-(errosHist[jogo.itens[a][1]]||0));
+  J=jogo;
+  estado={fila, acertos:0, erros:0, seg:0, comecou:false, errosPartida:new Map(), ordem, fim:false, ocupado:false};
+  document.title="Classifica Maranhão · "+jogo.nome;
+  montarTela();
+}
+
+function montarTela(){
+  const j=J, b=blocoDoJogo(j.id);
+  const mostrar = guarda.ler("maranhao:mostrar", telaLarga());
+  const alvos = el("div",{id:"alvos",class:mostrar?"":"oculta-lista"}, montarGrupos(j));
+  app.replaceChildren(
+    el("div",{class:"barra"},
+      el("a",{class:"voltar",href:"#"+b.id},"← "+b.sig),
+      el("div",{class:"titulo"},el("h1",{},j.nome),el("div",{class:"ver"},j.ref)),
+      el("div",{class:"acoes"},
+        el("label",{class:"sr",for:"ordem"},"Ordem dos itens"),
+        el("select",{class:"btn",id:"ordem",onchange:e=>iniciar(j,e.target.value)},
+          el("option",{value:"aleatoria",selected:estado.ordem==="aleatoria"},"Ordem aleatória"),
+          el("option",{value:"fracos",selected:estado.ordem==="fracos"},"Pontos fracos primeiro")),
+        el("button",{class:"btn",onclick:()=>iniciar(j,estado.ordem)},"Recomeçar"),
+        botaoTema())),
+    el("p",{class:"desc-jogo"},j.desc),
+    el("div",{class:"placar"},
+      el("span",{},el("b",{id:"p-rest"}),"restantes"),
+      el("span",{class:"ok"},el("b",{id:"p-ok"}),"acertos"),
+      el("span",{class:"bad"},el("b",{id:"p-bad"}),"erros"),
+      el("span",{},el("b",{id:"tempo"},"0:00"),"tempo"),
+      el("label",{for:"mostrar"},
+        el("input",{type:"checkbox",id:"mostrar",checked:mostrar,onchange:e=>{
+          $("alvos").classList.toggle("oculta-lista",!e.target.checked); guarda.gravar("maranhao:mostrar",e.target.checked)}}),
+        "Mostrar já classificados")),
+    el("div",{class:"progresso"},el("i",{id:"barra"})),
+    el("div",{id:"fim",class:"fim",hidden:true}),
+    el("div",{class:"carta",id:"carta"},
+      el("div",{class:"selo",id:"selo","aria-live":"polite"},"Onde este item se encaixa?"),
+      el("div",{class:"txt",id:"txt"})),
+    alvos,
+    montarGabarito(j)
+  );
+  mostrarCartaAtual();
+  atualizar();
+  scrollTo(0,0);
+}
+
+function montarGrupos(j){
+  return el("div",{class:"grupos"}, j.grupos.map(([sig,nome],i)=>
+    el("section",{class:"grupo","data-g":sig},
+      el("button",{onclick:()=>responder(sig),"aria-label":`${sig}: ${nome}`},
+        el("span",{class:"sig"},sig), el("span",{class:"nm"},nome),
+        el("span",{class:"cont","data-cont":sig}),
+        i<9?el("span",{class:"tecla"},String(i+1)):null),
+      el("ul",{"data-lista":sig}))));
+}
+
+function montarGabarito(j){
+  const blocos = j.grupos.map(([g,n])=>el("div",{},el("h3",{},g+" · "+n),
+    el("ul",{}, j.itens.filter(it=>it[2]===g).map(it=>el("li",{},it[0]?el("span",{class:"mono"},it[0]):null,it[1])))));
+  return el("details",{class:"gab"},el("summary",{},"Ver gabarito completo"),el("div",{class:"gab-col"},blocos));
+}
+
+function mostrarCartaAtual(){
+  const it=J.itens[estado.fila[0]];
+  $("carta").classList.remove("ok","bad");
+  $("selo").textContent="Onde este item se encaixa?";
+  $("txt").textContent = it ? it[1] : "";
+}
+
+function atualizar(){
+  const total=J.itens.length, feitos=total-estado.fila.length;
+  $("p-rest").textContent=estado.fila.length;
+  $("p-ok").textContent=estado.acertos;
+  $("p-bad").textContent=estado.erros;
+  $("barra").style.width=(100*feitos/total)+"%";
+  for(const [g] of J.grupos){
+    const n=J.itens.filter(x=>x[2]===g).length, c=document.querySelector(`[data-lista="${CSS.escape(g)}"]`).children.length;
+    document.querySelector(`[data-cont="${CSS.escape(g)}"]`).textContent=`${c}/${n}`;
+  }
+}
+
+function piscar(alvo, classe){
+  if(!alvo) return;
+  alvo.classList.add(classe); setTimeout(()=>alvo.classList.remove(classe),700);
+}
+
+/* Responde: o resultado aparece no selo da carta (com a referência legal) e só depois a próxima carta entra */
+function responder(g){
+  if(estado.fim || estado.ocupado || !estado.fila.length) return;
+  if(!estado.comecou){ estado.comecou=true; relogio=setInterval(()=>{estado.seg++; const t=$("tempo"); if(t) t.textContent=fmtTempo(estado.seg)},1000) }
+  const idx=estado.fila.shift(), it=J.itens[idx];
+  const certo = it[2]===g;
+  const carta=$("carta"), selo=$("selo");
+  const alvo = document.querySelector(`[data-g="${CSS.escape(g)}"]`);
+  carta.classList.remove("ok","bad"); void carta.offsetWidth;
+  if(certo){
+    estado.acertos++;
+    document.querySelector(`[data-lista="${CSS.escape(g)}"]`).append(el("li",{},it[0]?el("span",{class:"mono"},it[0]):null,el("span",{class:"item"},it[1])));
+    carta.classList.add("ok");
+    selo.replaceChildren(el("span",{},"✓ Certo → "+g), it[0]?el("span",{class:"ref"},it[0]):"");
+    piscar(alvo,"flash-ok");
+  }else{
+    estado.erros++;
+    estado.fila.push(idx);
+    estado.errosPartida.set(idx,(estado.errosPartida.get(idx)||0)+1);
+    carta.classList.add("bad");
+    selo.textContent="✗ Não é "+g+" · volta para o fim da fila";
+    piscar(alvo,"flash-bad");
+  }
+  atualizar();
+  estado.ocupado=true;
+  espera=setTimeout(()=>{
+    estado.ocupado=false;
+    if(!estado.fila.length) terminar(); else mostrarCartaAtual();
+  }, certo?900:1300);
+}
+
+function terminar(){
+  estado.fim=true; pararRelogio();
+  const {acertos,erros,seg}=estado, pct=Math.round(100*acertos/(acertos+erros));
+  guarda.gravar(chaveResultado(J.id),{data:new Date().toISOString(),acertos,erros,seg});
+  const hist=guarda.ler(chaveErros(J.id),{});
+  for(const [idx,n] of estado.errosPartida){ const nm=J.itens[idx][1]; hist[nm]=(hist[nm]||0)+n }
+  guarda.gravar(chaveErros(J.id),hist);
+  const nomeGrupo = it => J.grupos.find(x=>x[0]===it[2])[1];
+  const errados=[...estado.errosPartida.keys()].map(i=>J.itens[i]);
+  const b=blocoDoJogo(J.id);
+  const fim=$("fim");
+  fim.replaceChildren(...[
+    el("h2",{}, erros===0?"Partida perfeita!":`Concluído com ${pct}% de acerto`),
+    el("div",{},`${J.itens.length} itens em ${fmtTempo(seg)}, com ${acertos} acertos e ${erros} erros.`),
+    errados.length?el("div",{},el("b",{},"Para revisar:"),el("ul",{},errados.map(it=>el("li",{},rotulo(it)," → ",el("b",{},nomeGrupo(it)))))):null,
+    el("div",{class:"acoes"},
+      el("button",{class:"btn pri",onclick:()=>iniciar(J,"aleatoria")},"Jogar de novo"),
+      errados.length?el("button",{class:"btn",onclick:()=>iniciar(J,"fracos")},"Começar pelos pontos fracos"):null,
+      el("a",{class:"btn",href:"#"+b.id},"Outro assunto de "+b.sig))].filter(Boolean));
+  fim.hidden=false;
+  $("carta").hidden=true;
+  $("alvos").classList.remove("oculta-lista");
+  scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- Teclado: 1–9 escolhem o grupo ---------- */
+addEventListener("keydown",e=>{
+  if(!J || e.target.closest("select,input")) return;
+  const n=parseInt(e.key,10);
+  if(n>=1 && n<=Math.min(9,J.grupos.length)) responder(J.grupos[n-1][0]);
+});
+
+/* ---------- Rotas por hash: # (blocos) · #cf (bloco) · #cf-titulos (jogo) ---------- */
+function rota(){
+  const id=location.hash.slice(1);
+  const jogo=JOGOS.find(j=>j.id===id), bloco=BLOCOS.find(b=>b.id===id);
+  if(jogo) iniciar(jogo);
+  else { J=null; if(bloco) telaBloco(bloco); else telaInicio(); }
+}
+addEventListener("hashchange",rota);
+rota();
+</script>
+</body>
+</html>
