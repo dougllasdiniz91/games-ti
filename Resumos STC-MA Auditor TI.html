@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resumos STC-MA Auditor TI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study: a stack of printed revision sheets, playful but exact
+   IDEA the laminated "atlas" revision card from the user's photo, one per edital topic
+   PICTURE each card itself: navy header, yellow ribbon, coloured boxes, answer to reveal
+   COLOUR paper white, navy #1f2f6b, yellow #f5c22b, green, red, blue, purple section bars
+   TYPE Baloo 2 for headings + Nunito body + JetBrains Mono for code
+   LAYOUT top band with tabs and search; cards in one column, boxes 2-up above 720px, 1-up on phone */
+:root{color-scheme:light dark;--bg:light-dark(#e9edf5,#10152b);--ink:light-dark(#18224a,#e8ecfa);--muted:light-dark(#4a5578,#aab3d6);--navy:#1f2f6b;--yel:#f5c22b;--paper:#fff;--pink:#18224a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm7.4 5.4.1-1.9 2-1.6-2-3.5-2.4.8-1.6-1-.4-2.5h-4l-.4 2.5-1.6 1-2.4-.8-2 3.5 2 1.6v1.9l-2 1.6 2 3.5 2.4-.8 1.6 1 .4 2.5h4l.4-2.5 1.6-1 2.4.8 2-3.5Z"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v18M7 21h10M4 7h16M6 7l-3 7a3 3 0 0 0 6 0L6 7Zm12 0-3 7a3 3 0 0 0 6 0l-3-7Z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h6l2 2h10v11H3Z"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path fill="#f5c22b" stroke="#18224a" stroke-width="1.8" stroke-linejoin="round" d="M12 3 2 21h20Z"/><path stroke="#18224a" stroke-width="2.4" stroke-linecap="round" d="M12 10v5m0 3v.01"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"><path fill="#f6a5b8" stroke="#18224a" stroke-width="1.6" d="M8 5a3 3 0 0 0-5 3 3 3 0 0 0 0 6 3 3 0 0 0 5 4c1 1 3 1 4 0 1 1 3 1 4 0a3 3 0 0 0 5-4 3 3 0 0 0 0-6 3 3 0 0 0-5-3c-1-1-3-1-4 0-1-1-3-1-4 0Z"/><path fill="none" stroke="#18224a" stroke-width="1.4" d="M12 5v13M8 9c1 1 2 1 4 0m0 5c2 1 3 1 4 0"/></symbol>
+<symbol id="i-q" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.3-1.5 2.3v.5M12 19v.01"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path fill="#f5c22b" stroke="#18224a" stroke-width="1.6" d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/><path stroke="#18224a" stroke-width="1.8" stroke-linecap="round" d="M10 20h4"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path fill="#fff6d6" stroke="#18224a" stroke-width="1.8" stroke-linejoin="round" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1Zm9 1v14"/></symbol>
+</svg>
+
+<style>
+.top{background:var(--navy);color:#fff;padding:22px max(4vw,16px) 0}
+.top .in{max-width:1000px;margin:0 auto}
+.top h1{font:800 clamp(28px,5vw,44px)/1.05 "Baloo 2",sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.top p{margin:0 0 14px;color:#d6dcf5;font-size:15px}
+.top p b{color:var(--yel)}
+.bar{position:sticky;top:0;z-index:5;background:var(--navy);padding:8px max(4vw,16px) 12px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.bar .in{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs button{flex:none;font:800 15px "Baloo 2",sans-serif;border:2px solid #3d4f94;background:#26387c;color:#fff;border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--yel);color:#18224a;border-color:var(--yel)}
+.tabs button:focus-visible,.tools input:focus-visible,.tools button:focus-visible{outline:3px solid #8fd3ff;outline-offset:2px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input{flex:1 1 220px;font:600 16px Nunito,sans-serif;border:2px solid #3d4f94;border-radius:12px;padding:9px 12px;background:#fff;color:#18224a;min-height:44px}
+.tools button{font:800 14px Nunito,sans-serif;border:2px solid #fff;background:transparent;color:#fff;border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer}
+.idx{max-width:1000px;margin:18px auto 0;padding:0 max(4vw,16px)}
+.idx summary{font:800 17px "Baloo 2",sans-serif;cursor:pointer;color:var(--ink)}
+.idx ol{columns:2 260px;margin:10px 0 0;padding-left:22px;font-size:15px}
+.idx a{color:var(--ink)}
+.note{max-width:1000px;margin:8px auto 0;padding:0 max(4vw,16px);color:var(--muted);font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:16px max(4vw,16px) 60px;display:flex;flex-direction:column;gap:28px}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+</style>
+<header class="top"><div class="in">
+<h1>Resumos de revisão · Auditor de TI da STC-MA</h1>
+<p>Um card por tópico do edital, no formato do “atlas”: <b id="cnt">61 cards</b> em 5 disciplinas. Concurso Unificado MA 2026 (FCC), cargo 32.</p>
+</div></header>
+<nav class="bar"><div class="in">
+<div class="tabs" id="tabs" role="toolbar" aria-label="Disciplinas"></div>
+<div class="tools"><input id="q" type="search" placeholder="Buscar: crase, RPO, COSO, Balaiada…" aria-label="Buscar nos cards"><button id="all" type="button">Mostrar respostas</button></div>
+</div></nav>
+<details class="idx" id="idxw"><summary>Índice desta seleção</summary><ol id="idx"></ol></details>
+<p class="note">Os microcasos e números dos exemplos são didáticos. Conteúdo programático conferido no Edital nº 1/2026, Anexo V; leis e normas citadas em cada card.</p>
+
+<style>
+.card{background:var(--paper);color:#18224a;border-radius:22px;padding:18px clamp(12px,2.6vw,26px) 18px;box-shadow:0 1px 0 #c9d0e3,0 10px 24px rgba(20,30,80,.10)}
+.ch{text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--navy);color:#fff;border-radius:999px;padding:6px 18px;font:800 clamp(17px,3.4vw,26px)/1.1 "Baloo 2",sans-serif}
+.brand svg{width:30px;height:30px;flex:none}
+.brand .c{color:#9cc8ff}
+.rib{display:inline-block;background:var(--yel);color:#18224a;font:800 clamp(14px,2.6vw,19px)/1.15 "Baloo 2",sans-serif;padding:5px 22px;margin-top:-4px;clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%)}
+.pill{display:table;margin:8px auto 0;background:#cfe3fb;color:#1f2f6b;border-radius:999px;padding:3px 18px;font:800 clamp(14px,2.4vw,18px) "Baloo 2",sans-serif}
+.card h2{font:800 clamp(30px,6vw,52px)/1.02 "Baloo 2",sans-serif;margin:8px 0 6px;color:#1f2f6b;letter-spacing:-.015em;text-wrap:balance}
+.sub{display:inline-block;background:var(--yel);font:800 clamp(16px,2.8vw,22px)/1.2 "Baloo 2",sans-serif;padding:5px 26px;clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%);text-wrap:balance}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.box{--c:#2a6fd6;--t:#f3f7ff;border:2.5px solid var(--c);border-radius:18px;background:var(--t);overflow:hidden;display:flex;flex-direction:column}
+.box>h3{display:flex;align-items:center;gap:10px;margin:0;background:var(--c);color:#fff;font:800 clamp(17px,2.6vw,21px)/1 "Baloo 2",sans-serif;padding:7px 12px 6px 8px;border-radius:0 0 18px 0;width:fit-content;max-width:100%}
+.box>h3 svg{width:26px;height:26px;flex:none;background:#fff;color:var(--c);border-radius:50%;padding:3px;border:2px solid #18224a}
+.bd{padding:10px 14px 14px;font-size:16px}
+.bd p{margin:0 0 6px}
+.bd b{color:#141c40}
+.g{--c:#2f9a4a;--t:#f4fbf5}.r{--c:#e2342b;--t:#fff5f4}.b{--c:#2a6fd6;--t:#f3f7ff}.p{--c:#7b3fc4;--t:#f8f3ff}.v{--c:#6c36c9;--t:#f6f1ff}
+.tw{overflow-x:auto;margin-top:4px}
+.bd table{border-collapse:collapse;width:100%;font-size:15px;background:#fff;border:2px solid #18224a;border-radius:8px}
+.bd th{background:#cfe3fb;font:800 15px "Baloo 2",sans-serif;padding:5px 8px;border:1.5px solid #18224a;text-align:left}
+.bd td{padding:5px 8px;border:1.5px solid #18224a;vertical-align:top}
+.mc{font-weight:800}
+.win{border:2.5px solid #18224a;border-radius:12px;background:#fff;overflow:hidden}
+.win .dots{background:#e3e8f2;padding:6px 10px;display:flex;gap:6px;border-bottom:2px solid #18224a}
+.win .dots i{width:11px;height:11px;border-radius:50%;background:#e2342b}.win .dots i+i{background:#f5c22b}.win .dots i+i+i{background:#2f9a4a}
+.win pre{margin:0;padding:10px 12px;font:600 14px/1.5 "JetBrains Mono",monospace;color:#1f2f6b;white-space:pre-wrap;overflow-wrap:anywhere}
+.bd ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.bd ol li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.bd ol li span{width:28px;height:28px;border-radius:50%;background:var(--yel);border:2px solid #18224a;display:grid;place-items:center;font:800 15px "Baloo 2",sans-serif}
+.qq{background:#e2ecfb;border-radius:14px;padding:10px 12px;font-weight:700}
+.bd details summary{cursor:pointer;font-weight:800;color:#7b3fc4;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.bd details summary::-webkit-details-marker{display:none}
+.bd details summary::before{content:"";width:12px;height:12px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+.bd details[open] summary::before{transform:rotate(45deg)}
+.ans{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;background:#ece3fb;border-radius:14px;padding:10px 12px}
+.mk{width:52px;height:52px;border-radius:50%;border:2.5px solid #18224a;display:grid;place-items:center;color:#fff;font:800 28px/1 "Baloo 2",sans-serif}
+.mk.no{background:#e2342b}.mk.ok{background:#2f9a4a}
+.fix{margin-top:14px;border:2.5px solid var(--yel);border-radius:18px;background:#fffdf3;padding:0 0 12px}
+.fix h3,.src h3{display:flex;align-items:center;gap:10px;margin:0;font:800 clamp(19px,3vw,26px)/1 "Baloo 2",sans-serif;padding:8px 16px 6px 8px;border-radius:0 0 18px 0;width:fit-content}
+.fix h3{background:var(--yel);color:#18224a}
+.fix h3 svg{width:32px;height:32px}
+.fix p{margin:10px 14px 0;display:inline-block;background:#fbe9a6;border-radius:12px;padding:6px 16px;font:800 clamp(18px,2.8vw,23px)/1.25 "Baloo 2",sans-serif}
+.src{margin-top:12px;border:2.5px solid #2a6fd6;border-radius:18px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;overflow:hidden}
+.src h3{background:#2a6fd6;color:#fff;border-radius:0 18px 18px 0;height:100%}
+.src h3 svg{width:28px;height:28px}
+.src p{margin:0;padding:8px 14px;font-size:14px;line-height:1.35}
+@media(max-width:520px){.src{grid-template-columns:minmax(0,1fr)}.src h3{border-radius:0 0 18px 0}.bd table{font-size:14px}.bd th,.bd td{padding:4px 5px}}
+@media print{.top,.bar,.idx,.note{display:none}body{background:#fff}.card{box-shadow:none;break-after:page}.bd details{display:block}.bd details>*{display:block}}
+</style>
+<main id="list"></main>
+
+<script>
+{
+const E='Edital nº 1/2026 – Concurso Unificado MA (FCC), Anexo V, cargo 32';
+const D={
+ pt:{n:'Língua Portuguesa',s:'CONHECIMENTOS GERAIS'},
+ rl:{n:'Matemática e RL',s:'CONHECIMENTOS GERAIS'},
+ ma:{n:'Geografia e História do MA',s:'CONHECIMENTOS GERAIS'},
+ au:{n:'Auditoria, Controle e Fiscalização',s:'CONHECIMENTOS ESPECÍFICOS'},
+ ti:{n:'Conhecimentos de TI',s:'CONHECIMENTOS ESPECÍFICOS'}
+};
+const C=[
+/* ===================== PORTUGUÊS ===================== */
+{d:'pt',t:'Redação oficial',s:'Pronome certo, verbo na 3ª pessoa.',
+k:'Texto oficial é <b>impessoal, claro, conciso, formal e padronizado</b>. Desde a 3ª edição do Manual (2018), ofício, aviso e memorando viraram um só tipo: <b>ofício</b>.',
+c:[['Vossa Excelência','usado ao falar <b>com</b> a autoridade.'],['Sua Excelência','usado ao falar <b>sobre</b> a autoridade.']],
+m:{t:'Quem recebe o ofício?',h:['Destinatário','Tratamento','Vocativo'],r:[['Presidente da República','V. Exa.','Excelentíssimo Senhor Presidente da República,'],['Ministro de Estado','V. Exa.','Senhor Ministro,'],['Diretor de departamento','V. Sa.','Senhor Diretor,']]},
+x:{l:'Modelo',c:'Senhor Secretário,\n\nInformo a Vossa Excelência que\nseu pedido foi deferido.\n\nAtenciosamente,'},
+p:'O pronome é “Vossa”, mas o verbo e o possessivo ficam na <b>3ª pessoa</b>: “Vossa Excelência <b>decidiu</b> sobre <b>seu</b> pedido”. “Digníssimo”, “Ilustríssimo” e “doutor” como tratamento foram abolidos.',
+st:['Falo com ou sobre a pessoa?','Escolha Excelência ou Senhoria pelo cargo.','Verbo e possessivo na 3ª pessoa.'],
+q:'Em ofício ao Secretário: “Informo a Vossa Excelência que vosso pedido foi deferido.”',a:0,r:'O possessivo correto é “seu”, na 3ª pessoa.',
+f:'Vossa: falo com. Sua: falo dele. Verbo sempre na 3ª.',
+src:'Manual de Redação da Presidência da República, 3ª ed. (2018). '+E},
+
+{d:'pt',t:'Crase',s:'Preposição a + artigo a.',
+k:'Crase é a fusão da <b>preposição “a”</b> com o <b>artigo “a”</b> (ou com “aquele”, “aquilo”). Só existe se o termo regente pede “a” e a palavra seguinte aceita artigo feminino.',
+c:[['Obrigatória','locuções femininas (às vezes, à noite), horas (às 10h), “à moda de”.'],['Proibida','antes de masculino, verbo, pronome pessoal, “uma”, e entre palavras repetidas (cara a cara).']],
+m:{t:'Teste da troca pelo masculino',h:['Frase','Crase?','Por quê'],r:[['Fui à reunião','Sim','fui ao encontro'],['Refiro-me a pessoas','Não','só preposição, plural sem artigo'],['Vou a São Luís','Não','volto de São Luís'],['Vou à Bahia','Sim','volto da Bahia']]},
+x:{l:'Regra prática',c:'troque por masculino:\n  ao  -> tem crase  (à)\n  a   -> sem crase  (a)\ncidade: "volto da" -> crase\n        "volto de" -> sem crase'},
+p:'Antes de <b>possessivo feminino</b> e de <b>nome próprio feminino</b>, a crase é <b>facultativa</b> (“a/à sua sala”). Com especificador, a cidade aceita: “Vou <b>à</b> São Luís colonial”.',
+st:['O verbo/nome pede a preposição “a”?','A palavra seguinte aceita “a”?','Confirme trocando por masculino.'],
+q:'“O auditor dirigiu-se à São Luís para a fiscalização.”',a:0,r:'Sem especificador, “volto de São Luís”: não há artigo, logo não há crase.',
+f:'Virou “ao” no masculino? Então é “à”.',
+src:'Bechara, Moderna Gramática Portuguesa; Cegalla, Novíssima Gramática. '+E},
+
+{d:'pt',t:'Concordância',s:'Ache o sujeito antes do verbo.',
+k:'O verbo concorda com o <b>sujeito</b>, mesmo quando ele vem depois. Verbos <b>impessoais</b> (haver = existir, fazer = tempo) ficam no singular.',
+c:[['Partícula apassivadora','VTD + se: verbo concorda. “Vendem-se casas.”'],['Índice de indeterminação','VTI/VI + se: singular. “Precisa-se de auditores.”']],
+m:{t:'Frases que caem na FCC',h:['Frase','Forma correta'],r:[['Houveram falhas','Houve falhas'],['Faziam dois anos','Fazia dois anos'],['Constatou-se irregularidades','Constataram-se irregularidades'],['Devem haver erros','Deve haver erros']]},
+x:{l:'Esquema',c:'haver (existir)  -> singular\nfazer (tempo)    -> singular\nexistir          -> concorda\nVTD + se         -> concorda\nVTI + se         -> singular'},
+p:'Em locução, o auxiliar herda a impessoalidade: “<b>Deve</b> haver erros”. Mas “existir” concorda: “<b>Devem</b> existir erros”.',
+st:['Localize o verbo.','Pergunte: quem/o que + verbo?','Verbo impessoal? Singular.'],
+q:'“Constatou-se, nas auditorias realizadas, irregularidades graves.”',a:0,r:'“Irregularidades” é sujeito paciente: constataram-se.',
+f:'Haver de existir não tem sujeito; existir tem.',
+src:'Bechara; Cegalla. '+E},
+
+{d:'pt',t:'Regência',s:'O verbo manda na preposição.',
+k:'Regência é a relação entre o termo que pede complemento e esse complemento. O sentido do verbo muda a preposição exigida.',
+c:[['Assistir (ver)','VTI com “a”: assisti <b>ao</b> vídeo.'],['Assistir (ajudar)','VTD: o médico assistiu <b>o</b> paciente.']],
+m:{t:'Verbos campeões',h:['Verbo','Regência culta'],r:[['Implicar (acarretar)','implica riscos (sem “em”)'],['Aspirar (almejar)','aspira ao cargo'],['Preferir','prefiro X a Y (nunca “do que”)'],['Proceder (realizar)','procedeu à análise'],['Obedecer','obedecer às normas']]},
+x:{l:'Relativo + preposição',c:'aspiro AO cargo\n-> o cargo A QUE aspiro\n\nprecisamos DA norma\n-> a norma DE QUE precisamos'},
+p:'O pronome relativo leva a preposição para antes dele: “o cargo <b>a que</b> aspiro”, não “o cargo que aspiro”.',
+st:['Qual o sentido do verbo?','Ele pede preposição?','No relativo, preposição antes do “que”.'],
+q:'“O relatório implica em novas diligências.”',a:0,r:'Implicar (acarretar) é transitivo direto: implica novas diligências.',
+f:'Verbo pede preposição? Ela vai antes do “que”.',
+src:'Celso Luft, Dicionário Prático de Regência Verbal. '+E},
+
+{d:'pt',t:'Pontuação',s:'A vírgula muda o sentido.',
+k:'Não se separa por vírgula <b>sujeito e verbo</b> nem <b>verbo e complemento</b>. A vírgula isola o que é explicativo, deslocado ou intercalado.',
+c:[['Oração restritiva','sem vírgula: limita o grupo (só alguns).'],['Oração explicativa','com vírgulas: vale para todos.']],
+m:{t:'Mesma frase, sentidos diferentes',h:['Frase','Sentido'],r:[['Os servidores que concluíram o curso foram promovidos.','só os que concluíram'],['Os servidores, que concluíram o curso, foram promovidos.','todos concluíram'],['O gestor, senhor Paulo, assinou.','aposto explicativo']]},
+x:{l:'Vírgula obrigatória',c:'aposto explicativo\nvocativo\nadjunto adverbial longo deslocado\noração adjetiva explicativa\nelipse do verbo (zeugma)\n"porém" deslocado'},
+p:'Sujeito longo <b>não</b> ganha vírgula antes do verbo: “Os auditores responsáveis pela fiscalização do contrato <b>chegaram</b>.”',
+st:['Ache sujeito, verbo e complemento.','Isole o que é acessório.','Leia: o sentido mudou?'],
+q:'“Os servidores, que concluíram o curso, foram promovidos” indica que apenas parte deles foi promovida.',a:0,r:'Com vírgulas a oração é explicativa: todos concluíram e todos foram promovidos.',
+f:'Com vírgula: todos. Sem vírgula: só alguns.',
+src:'Bechara; Manual de Redação da Presidência da República. '+E},
+
+{d:'pt',t:'Conectivos',s:'Troque sem mudar o sentido.',
+k:'Conectivos ligam orações e marcam a <b>relação lógica</b>: oposição, concessão, causa, conclusão, condição, finalidade, proporção.',
+c:[['Mas, porém, contudo','adversativas: coordenadas, opõem ideias.'],['Embora, conquanto, ainda que','concessivas: subordinadas, pedem subjuntivo.']],
+m:{t:'A troca mantém o sentido?',h:['Troca','Mantém?'],r:[['porém → no entanto','Sim'],['embora → conquanto','Sim'],['porque → portanto','Não (causa × conclusão)'],['à medida que → na medida em que','Não (proporção × causa)']]},
+x:{l:'Mapa rápido',c:'causa:     porque, já que, visto que\nconclusão: logo, portanto, pois (após verbo)\ncondição:  se, caso, desde que\nfinal:     para que, a fim de que\nconforme:  segundo, consoante'},
+p:'“Pois” <b>antes</b> do verbo explica; <b>depois</b> do verbo, entre vírgulas, conclui: “Estudou; passará, <b>pois</b>, na prova.”',
+st:['Qual a relação entre as ideias?','O substituto expressa a mesma relação?','O modo verbal precisa mudar?'],
+q:'Em “Embora houvesse recursos, a obra parou”, “Embora” pode ser trocado por “Conquanto” sem prejuízo.',a:1,r:'Ambos são concessivos e pedem subjuntivo.',
+f:'Concessão admite e segue; adversidade opõe.',
+src:'Bechara; Cegalla. '+E},
+
+{d:'pt',t:'Pronomes',s:'Palavra atrativa puxa o pronome.',
+k:'<b>Próclise</b> (antes do verbo) com palavras atrativas; <b>ênclise</b> (depois) no início da frase; <b>mesóclise</b> no futuro sem atrativo. “Cujo” indica posse e nunca leva artigo depois.',
+c:[['Próclise obrigatória','negação, advérbio sem vírgula, relativo, indefinido, conjunção subordinativa.'],['Ênclise','início de frase, após pausa, imperativo afirmativo.']],
+m:{t:'Certo ou errado?',h:['Frase','Situação'],r:[['Não encontraram-se falhas','Errado: Não se encontraram'],['Me disseram que…','Errado no início: Disseram-me'],['Far-se-á a auditoria','Certo: futuro sem atrativo'],['O órgão cujo o chefe…','Errado: cujo chefe']]},
+x:{l:'Esquema',c:'atrativa -> pronome ANTES\ninício   -> pronome DEPOIS\nfuturo   -> pronome NO MEIO\nparticípio -> nunca ênclise'},
+p:'Com particípio não há ênclise: “tinha se ausentado” ou “tinha-se ausentado”, nunca “tinha ausentado-se”.',
+st:['Há palavra atrativa antes?','O verbo está no futuro?','Começa a frase? Ênclise.'],
+q:'“Não encontraram-se irregularidades no contrato.”',a:0,r:'“Não” é atrativo: Não se encontraram irregularidades.',
+f:'Achou palavra atrativa, o pronome vem antes.',
+src:'Bechara; Cegalla. '+E},
+
+/* ===================== MATEMÁTICA E RL ===================== */
+{d:'rl',t:'Negação e equivalência',s:'Nega o “se… então” com “e”.',
+k:'A negação inverte o valor lógico. As <b>Leis de De Morgan</b> trocam “e” por “ou” ao negar. A condicional só é falsa com antecedente V e consequente F.',
+c:[['Equivalência','mesmo valor: p→q ≡ ~q→~p ≡ ~p∨q.'],['Negação','valor oposto: ~(p→q) ≡ p∧~q.']],
+m:{t:'Proposição e sua negação',h:['Proposição','Negação'],r:[['Todo contrato é auditado','Algum contrato não é auditado'],['Nenhum fiscal falhou','Algum fiscal falhou'],['p e q','~p ou ~q'],['Se p, então q','p e não q']]},
+x:{l:'Fórmulas',c:'~(p ∧ q) ≡ ~p ∨ ~q\n~(p ∨ q) ≡ ~p ∧ ~q\np → q   ≡ ~q → ~p ≡ ~p ∨ q\n~(p → q) ≡ p ∧ ~q'},
+p:'A negação de “todos” <b>não</b> é “nenhum”. E a recíproca (q→p) <b>não</b> é equivalente à condicional.',
+st:['Identifique o conectivo.','Aplique a regra de negação.','Teste com valores V/F.'],
+q:'A negação de “Se o contrato foi auditado, então há relatório” é “O contrato foi auditado e não há relatório”.',a:1,r:'~(p→q) ≡ p ∧ ~q.',
+f:'Mantém o primeiro, nega o segundo, troca por “e”.',
+src:'Alencar Filho, Iniciação à Lógica Matemática. '+E},
+
+{d:'rl',t:'Relações arbitrárias',s:'Tabela primeiro, conclusão depois.',
+k:'São problemas de <b>associação</b>: pessoas × atributos. Monte uma tabela de dupla entrada, marque o que é certo e elimine o que é impossível.',
+c:[['Pista positiva','marca ✓ e elimina a linha e a coluna.'],['Pista negativa','marca ✗ só naquela célula.']],
+m:{t:'Quem audita o quê?',h:['','TI','Obras','Folha'],r:[['Ana','✓','✗','✗'],['Bruno','✗','✗','✓'],['Caio','✗','✓','✗']]},
+x:{l:'Pistas',c:'1. Ana não audita Obras.\n2. Caio não audita Folha nem TI.\n3. Bruno não audita TI.\n=> Caio: Obras  Bruno: Folha  Ana: TI'},
+p:'Não suponha o que não foi dito. “Não é verdade que Ana audita TI” é uma pista <b>negativa</b>.',
+st:['Desenhe a tabela.','Aplique as pistas diretas.','Feche por eliminação.'],
+q:'Com as pistas do exemplo, Ana audita Folha.',a:0,r:'Ana audita TI; Bruno fica com Folha.',
+f:'Cada ✓ apaga a linha e a coluna.',
+src:E+' (estruturas lógicas de relações arbitrárias).'},
+
+{d:'rl',t:'Argumentação válida',s:'Validade é forma, não conteúdo.',
+k:'Um argumento é <b>válido</b> se, com premissas verdadeiras, a conclusão não pode ser falsa. Diagramas de Venn ajudam nos silogismos.',
+c:[['Válido','a conclusão decorre das premissas.'],['Verdadeiro','é a premissa ou conclusão que é V ou F.']],
+m:{t:'Formas clássicas',h:['Forma','Válido?'],r:[['p→q; p; logo q (modus ponens)','Sim'],['p→q; ~q; logo ~p (modus tollens)','Sim'],['p→q; q; logo p','Não (afirmar o consequente)'],['p→q; ~p; logo ~q','Não (negar o antecedente)']]},
+x:{l:'Silogismo',c:'Todo auditor é servidor.\nAna é auditora.\n----------------------\nAna é servidora.  (válido)'},
+p:'Um argumento válido pode ter conclusão falsa se uma premissa for falsa. Validade não garante verdade.',
+st:['Formalize as premissas.','Compare com as formas válidas.','Desenhe Venn se houver “todo/algum”.'],
+q:'“Se há fraude, há prejuízo. Há prejuízo. Logo, há fraude.” é um argumento válido.',a:0,r:'É a falácia de afirmar o consequente.',
+f:'Ponens afirma o antecedente; tollens nega o consequente.',
+src:'Alencar Filho; Copi, Introdução à Lógica. '+E},
+
+{d:'rl',t:'Porcentagem',s:'Porcentagem se multiplica.',
+k:'Use <b>fatores</b>: aumento de i → ×(1+i); desconto de i → ×(1−i). Variações sucessivas multiplicam os fatores.',
+c:[['Aumentos sucessivos','10% e 10% = ×1,21 → +21%.'],['Aumento e desconto iguais','+20% e −20% = ×0,96 → −4%.']],
+m:{t:'Sobre R$ 100',h:['Operação','Fator','Resultado'],r:[['+25%','1,25','125'],['+25% e −20%','1,25 × 0,80','100'],['−10% e −10%','0,81','81']]},
+x:{l:'Fórmula',c:'final = inicial × (1 ± i1) × (1 ± i2)\nvariação = (final − inicial) ÷ inicial'},
+p:'Percentuais <b>não se somam</b>: dois aumentos de 10% dão 21%, não 20%.',
+st:['Transforme cada % em fator.','Multiplique os fatores.','Converta de volta em %.'],
+q:'Um aumento de 25% seguido de desconto de 20% devolve o preço original.',a:1,r:'1,25 × 0,80 = 1.',
+f:'Porcentagem se multiplica, não se soma.',
+src:E+' (porcentagem, acréscimos e descontos).'},
+
+{d:'rl',t:'Regra de três',s:'Pergunte se cresce junto.',
+k:'Grandezas <b>diretas</b> crescem juntas; <b>inversas</b> andam em sentido oposto. Na composta, compare cada grandeza com a incógnita.',
+c:[['Direta','mais processos → mais dias.'],['Inversa','mais auditores → menos dias.']],
+m:{t:'Regra de três composta',h:['Auditores','Processos','Dias'],r:[['6','120','4'],['8','200','x = 5']]},
+x:{l:'Conta',c:'x = 4 · (6/8) · (200/120)\nx = 4 · 0,75 · 1,667 = 5 dias\n\ndivisão proporcional:\nk = total ÷ soma das partes'},
+p:'Na divisão <b>inversamente</b> proporcional, divida pelos inversos (1/a, 1/b…), não pelos números.',
+st:['Coloque a incógnita numa coluna.','Marque direta ou inversa.','Multiplique as razões.'],
+q:'Dividindo R$ 9.000 em partes diretamente proporcionais a 2, 3 e 4, a maior parte é R$ 4.000.',a:1,r:'k = 9.000 ÷ 9 = 1.000; 4 × 1.000 = 4.000.',
+f:'Cresce junto? Direta. Um sobe e outro desce? Inversa.',
+src:E+' (razões, proporções e regra de três).'},
+
+{d:'rl',t:'Média, mediana, moda',s:'Soma, ordena, repete.',
+k:'<b>Média</b>: soma ÷ n. <b>Ponderada</b>: Σ(valor×peso) ÷ Σpesos. <b>Mediana</b>: valor central dos dados ordenados. <b>Moda</b>: valor mais frequente.',
+c:[['Média','sensível a valores extremos.'],['Mediana','resistente a valores extremos.']],
+m:{t:'Dados: 2, 3, 3, 5, 7, 10',h:['Medida','Valor'],r:[['Média','30 ÷ 6 = 5'],['Mediana','(3 + 5) ÷ 2 = 4'],['Moda','3']]},
+x:{l:'Fórmulas',c:'média = Σx ÷ n\nponderada = Σ(x·p) ÷ Σp\nmediana (n par) = média dos 2 centrais'},
+p:'A mediana exige dados <b>ordenados</b>. Com n par, é a média dos dois valores centrais.',
+st:['Ordene os dados.','Calcule a medida pedida.','Cheque extremos.'],
+q:'No conjunto 2, 3, 3, 5, 7, 10, a mediana é 3.',a:0,r:'n = 6: (3 + 5) ÷ 2 = 4.',
+f:'Média soma, mediana ordena, moda repete.',
+src:'Bussab e Morettin, Estatística Básica. '+E},
+
+{d:'rl',t:'Dispersão',s:'Quanto os dados se espalham.',
+k:'<b>Amplitude</b> = máx − mín. <b>Desvio médio</b> = média dos |x − média|. <b>Variância</b> = média dos (x − média)². <b>Desvio padrão</b> = √variância.',
+c:[['Somar constante','não altera variância nem desvio padrão.'],['Multiplicar por k','DP fica ×k; variância ×k².']],
+m:{t:'Dados: 2, 4, 6 (média 4)',h:['Medida','Valor'],r:[['Amplitude','4'],['Desvio médio','(2+0+2) ÷ 3 ≈ 1,33'],['Variância (pop.)','(4+0+4) ÷ 3 ≈ 2,67'],['Desvio padrão','≈ 1,63']]},
+x:{l:'Fórmulas',c:'σ² = Σ(x − μ)² ÷ n      (população)\ns² = Σ(x − x̄)² ÷ (n − 1) (amostra)\nσ = √σ²'},
+p:'A variância fica na <b>unidade ao quadrado</b>; o desvio padrão volta à unidade original. Amostra divide por n−1.',
+st:['Ache a média.','Calcule os desvios.','Eleve, some e divida.'],
+q:'Somar R$ 10 a todos os salários aumenta o desvio padrão.',a:0,r:'Somar uma constante desloca os dados sem espalhá-los.',
+f:'Soma desloca; multiplicação espalha.',
+src:'Bussab e Morettin. '+E},
+
+/* ===================== GEO E HISTÓRIA DO MA ===================== */
+{d:'ma',t:'Território e limites',s:'Parnaíba a leste, Gurupi a oeste.',
+k:'O Maranhão tem cerca de <b>329,6 mil km²</b> (2º maior do Nordeste), <b>217 municípios</b> e cerca de <b>6,8 milhões</b> de habitantes (Censo 2022). Está no Meio-Norte, transição entre Nordeste e Norte.',
+c:[['Região Nordeste','divisão regional do IBGE.'],['Amazônia Legal','inclui a porção a oeste do meridiano de 44° O.']],
+m:{t:'Limites do estado',h:['Direção','Vizinho','Divisa natural'],r:[['Norte','Oceano Atlântico','litoral'],['Leste','Piauí','rio Parnaíba'],['Sul/Sudoeste','Tocantins','rio Tocantins'],['Oeste','Pará','rio Gurupi']]},
+x:{l:'Ficha',c:'capital: São Luís (Ilha do Maranhão)\n2ª cidade: Imperatriz\nregiões intermediárias IBGE: 5\n(São Luís, Santa Inês–Bacabal,\n Caxias, Presidente Dutra, Imperatriz)'},
+p:'O Maranhão <b>não</b> faz divisa com o Ceará. E está ao mesmo tempo no Nordeste e na Amazônia Legal.',
+st:['Localize no mapa.','Associe cada vizinho a um rio.','Lembre a dupla pertença regional.'],
+q:'O Maranhão faz divisa com Piauí, Tocantins, Pará e Ceará.',a:0,r:'Não há divisa com o Ceará; são três estados e o oceano.',
+f:'Parnaíba a leste, Gurupi a oeste, Tocantins ao sul.',
+src:'IBGE, Censo 2022 e Divisão Regional (2017). '+E},
+
+{d:'ma',t:'Clima, relevo e biomas',s:'Três biomas se encontram.',
+k:'Clima <b>tropical quente</b>, mais úmido a oeste, com chuvas concentradas no 1º semestre. O estado reúne <b>Cerrado</b> (maior área), <b>Amazônia</b> (oeste) e uma pequena porção de <b>Caatinga</b> (leste), com a <b>Mata dos Cocais</b> como transição.',
+c:[['Mata dos Cocais','babaçu e carnaúba; extrativismo.'],['Baixada Maranhense','campos que alagam no período chuvoso.']],
+m:{t:'Paisagens por área',h:['Área','Paisagem'],r:[['Oeste','floresta amazônica (pré-Amazônia)'],['Centro-leste','Mata dos Cocais'],['Sul','Cerrado e chapadas (Chapada das Mesas)'],['Litoral','dunas, mangues, Lençóis Maranhenses']]},
+x:{l:'Lençóis Maranhenses',c:'campo de dunas com lagoas de chuva\nParque Nacional: 1981\nPatrimônio Natural Mundial: 2024\nlagoas cheias: meio do ano'},
+p:'Os Lençóis <b>não são deserto</b>: chove muito, e as lagoas entre as dunas se formam com a chuva.',
+st:['Situe a área (oeste, sul, litoral).','Associe ao bioma.','Lembre a transição dos Cocais.'],
+q:'As lagoas dos Lençóis Maranhenses são abastecidas pelas chuvas e ficam mais cheias no meio do ano.',a:1,r:'O lençol freático sobe com as chuvas do 1º semestre.',
+f:'Maranhão é encontro: Amazônia, Cerrado e Caatinga.',
+src:'UNESCO (2024); ICMBio; IBGE, Biomas. '+E},
+
+{d:'ma',t:'Rios e litoral',s:'Golfão no meio, rios para o norte.',
+k:'Os rios correm para o <b>Atlântico</b>, quase todos perenes. O litoral é o <b>2º maior do país</b>, com o <b>Golfão Maranhense</b>, as <b>Reentrâncias</b> e extensos manguezais; as marés podem passar de 6 m.',
+c:[['Baía de São Marcos','a oeste da Ilha de São Luís.'],['Baía de São José','a leste da ilha.']],
+m:{t:'Rios principais',h:['Rio','Destaque'],r:[['Parnaíba','divisa com o PI; delta na foz'],['Tocantins','divisa com o TO'],['Gurupi','divisa com o PA'],['Mearim','maior bacia interna; pororoca'],['Itapecuru','abastece São Luís']]},
+x:{l:'Ficha',c:'Pindaré e Grajaú: afluentes do Mearim\nMunim, Turiaçu: bacias litorâneas\nReentrâncias Maranhenses: sítio Ramsar'},
+p:'A <b>pororoca</b> associada ao Maranhão é a do <b>Mearim</b>, não a do Parnaíba.',
+st:['Divisas: Parnaíba, Tocantins, Gurupi.','Interior: Mearim e Itapecuru.','Litoral: golfão, baías, mangue.'],
+q:'O rio Mearim é conhecido pelo fenômeno da pororoca.',a:1,r:'O encontro da maré com o rio gera a pororoca no Mearim.',
+f:'São Marcos a oeste, São José a leste da ilha.',
+src:'ANA, Regiões Hidrográficas; IBGE. '+E},
+
+{d:'ma',t:'População e economia',s:'Sul planta soja, ilha exporta minério.',
+k:'Cerca de 6,8 milhões de habitantes, com grande população rural relativa. É o <b>2º estado em população quilombola</b> (Censo 2022) e tem povos como Guajajara (Tenetehara), Awá-Guajá, Ka’apor e Krikati.',
+c:[['MATOPIBA','fronteira agrícola do Cerrado: MA, TO, PI e BA.'],['Complexo de São Luís','portos do Itaqui e Ponta da Madeira, Alumar.']],
+m:{t:'Polos econômicos',h:['Polo','Atividade'],r:[['Balsas (sul)','soja e grãos'],['Ilha de São Luís','portos, alumínio, minério'],['Imperatriz','comércio, serviços, celulose'],['Interior','babaçu, pecuária, roça familiar'],['Alcântara','Centro de Lançamento']]},
+x:{l:'Logística',c:'Estrada de Ferro Carajás (1985):\n  mina de Carajás (PA) -> São Luís\nFerrovia Norte-Sul: liga ao centro do país\nPorto do Itaqui: grãos e combustíveis'},
+p:'As <b>quebradeiras de coco babaçu</b> são população tradicional ligada ao extrativismo, não ao agronegócio de soja.',
+st:['Sul: grãos.','Ilha: portos e indústria.','Interior: extrativismo e agricultura familiar.'],
+q:'A Estrada de Ferro Carajás liga a mina de Carajás, no Pará, ao complexo portuário de São Luís.',a:1,r:'Inaugurada em 1985, escoa minério de ferro.',
+f:'Soja no sul, minério na ilha, babaçu no meio.',
+src:'IBGE, Censo 2022 (quilombolas); Embrapa (MATOPIBA). '+E},
+
+{d:'ma',t:'Colonização',s:'França funda, Portugal toma.',
+k:'A ilha era terra dos <b>tupinambás</b>. Em <b>1612</b> franceses liderados por La Ravardière fundaram São Luís (<b>França Equinocial</b>). Os portugueses venceram em Guaxenduba (1614) e expulsaram os franceses em 1615.',
+c:[['Estado do Maranhão (1621)','separado do Estado do Brasil, ligado a Lisboa.'],['Companhia de Pombal (1755)','Grão-Pará e Maranhão: algodão, arroz, escravizados africanos.']],
+m:{t:'Linha do tempo',h:['Ano','Fato'],r:[['1612','fundação de São Luís pelos franceses'],['1615','expulsão dos franceses'],['1641–1644','ocupação holandesa'],['1684','Revolta de Beckman'],['1755','Companhia Geral do Grão-Pará e Maranhão']]},
+x:{l:'Revolta de Beckman',c:'alvo: Companhia de Comércio do\n      Estado do Maranhão (estanco)\ne os jesuítas (mão de obra indígena)\nlíder: Manuel Beckman, executado'},
+p:'São Luís é a <b>única capital</b> brasileira fundada por franceses. A Revolta de Beckman foi contra a Companhia de Comércio, não contra os holandeses.',
+st:['Franceses: 1612–1615.','Holandeses: 1641–1644.','Pombal e o algodão: 1755.'],
+q:'A Revolta de Beckman (1684) foi um levante contra a ocupação holandesa.',a:0,r:'Foi contra o monopólio da Companhia de Comércio e os jesuítas.',
+f:'1612 França funda; 1615 Portugal toma; 1755 algodão enriquece.',
+src:'Meireles, História do Maranhão; IPHAN. '+E},
+
+{d:'ma',t:'Balaiada',s:'Vaqueiro, balaieiro e quilombola.',
+k:'Revolta popular de <b>1838 a 1841</b>, no Período Regencial. Causas: miséria, recrutamento forçado, a <b>Lei dos Prefeitos</b> e a disputa entre <b>bem-te-vis</b> (liberais) e <b>cabanos</b> (conservadores).',
+c:[['Bem-te-vis','apoiaram no início e depois abandonaram.'],['Cabanos','conservadores no poder provincial.']],
+m:{t:'Personagens',h:['Personagem','Papel'],r:[['Raimundo Gomes','vaqueiro; iniciou na vila da Manga'],['Manuel F. dos Anjos Ferreira','o “Balaio”, fazedor de balaios'],['Negro Cosme','liderou cerca de 3 mil escravizados'],['Luís Alves de Lima e Silva','reprimiu; virou Barão de Caxias']]},
+x:{l:'Linha do tempo',c:'1838: ataque à cadeia da Manga\n1839: rebeldes tomam Caxias\n1840: anistia divide o movimento\n1841: fim da revolta\n1842: Negro Cosme é executado'},
+p:'Quando a revolta ganhou caráter popular e de escravizados, os <b>bem-te-vis</b> passaram a apoiar a repressão.',
+st:['Situe no Período Regencial.','Lembre os três líderes.','Feche com Caxias.'],
+q:'Luís Alves de Lima e Silva recebeu o título de Barão de Caxias após reprimir a Balaiada.',a:1,r:'O título homenageia a retomada da cidade de Caxias.',
+f:'Vaqueiro, balaieiro e quilombola contra a elite; Caxias reprimiu.',
+src:'Assunção, De Caboclos a Bem-te-vis; Janotti, A Balaiada. '+E},
+
+{d:'ma',t:'Da Independência ao século XX',s:'28 de julho é a data do MA.',
+k:'O Maranhão, ligado a Lisboa, só aderiu à Independência em <b>28 de julho de 1823</b>, após bloqueio naval de Cochrane. No século XIX ganhou o título de <b>Atenas Brasileira</b>.',
+c:[['Século XIX','algodão, província, Atenas Brasileira.'],['Século XX','oligarquias, grandes projetos, mineração.']],
+m:{t:'Marcos',h:['Ano','Marco'],r:[['1823','adesão à Independência'],['1945–1965','vitorinismo (Vitorino Freire)'],['1980','Programa Grande Carajás'],['1984','Alumar'],['1985','Estrada de Ferro Carajás']]},
+x:{l:'Ficha',c:'feriado estadual: 28 de julho\nfim da escravidão: crise algodoeira\nfim do séc. XIX: fábricas têxteis\nanos 1980: Base de Alcântara'},
+p:'A data maranhense <b>não</b> é 7 de setembro de 1822: houve resistência portuguesa até 1823.',
+st:['Independência tardia: 1823.','Século XIX: Atenas Brasileira.','Século XX: grandes projetos.'],
+q:'O Maranhão aderiu à Independência em 7 de setembro de 1822.',a:0,r:'A adesão ocorreu em 28 de julho de 1823.',
+f:'28 de julho de 1823 é o “7 de setembro” do Maranhão.',
+src:'Meireles, História do Maranhão; Lei estadual do feriado de 28 de julho. '+E},
+
+{d:'ma',t:'Cultura e patrimônio',s:'Boi, tambor, reggae e azulejo.',
+k:'O <b>Centro Histórico de São Luís</b> é Patrimônio Mundial (1997). O <b>Complexo Cultural do Bumba meu boi</b> é Patrimônio Imaterial da Humanidade (2019). O <b>tambor de crioula</b> é patrimônio do Brasil (IPHAN, 2007).',
+c:[['Tambor de crioula','dança de roda afro-brasileira com punga.'],['Tambor de mina','religião de matriz africana (Casa das Minas).']],
+m:{t:'Literatura maranhense',h:['Autor','Obra'],r:[['Gonçalves Dias','Canção do Exílio'],['Aluísio Azevedo','O Mulato (1881), naturalismo'],['Maria Firmina dos Reis','Úrsula (1859)'],['Ferreira Gullar','Poema Sujo'],['Josué Montello','Os Tambores de São Luís']]},
+x:{l:'Bumba meu boi',c:'ciclo junino\nsotaques: matraca, zabumba,\norquestra, baixada, costa-de-mão\nIPHAN: 2011  UNESCO: 2019'},
+p:'Não confunda as datas: Centro Histórico <b>1997</b>, Bumba meu boi na UNESCO <b>2019</b>. Tambor de crioula é dança; tambor de mina é religião.',
+st:['Material ou imaterial?','Qual órgão reconheceu?','Em que ano?'],
+q:'O tambor de crioula é uma religião de matriz africana.',a:0,r:'É dança de roda; a religião é o tambor de mina.',
+f:'Boi é festa junina; mina é terreiro; crioula é roda com punga.',
+src:'UNESCO (1997, 2019); IPHAN (2007, 2011). '+E},
+
+/* ===================== AUDITORIA ===================== */
+{d:'au',t:'Fundamentos e tipos',s:'Números, regras ou resultados.',
+k:'Auditoria do setor público é exame independente com <b>três partes</b>: auditor, parte responsável e usuários previstos. Há três tipos: <b>financeira, de conformidade e operacional</b>.',
+c:[['Asseguração razoável','alta segurança; conclusão positiva.'],['Asseguração limitada','“nada chegou ao nosso conhecimento”.']],
+m:{t:'Qual tipo responde?',h:['Pergunta','Tipo'],r:[['As demonstrações estão livres de distorção relevante?','Financeira'],['A licitação seguiu a Lei 14.133?','Conformidade'],['O programa reduz a fila com bom uso de recursos?','Operacional']]},
+x:{l:'Norma',c:'ISSAI 100 / NBASP 100\nfinanceira  -> ISSAI 200\noperacional -> ISSAI 300\nconformidade-> ISSAI 400'},
+p:'A auditoria <b>operacional</b> em regra é de relatório direto; a <b>financeira</b> em regra é de certificação.',
+st:['Qual a pergunta do trabalho?','Qual o objeto: números, regras ou resultados?','Qual o nível de asseguração?'],
+q:'A auditoria operacional tem como foco principal a legalidade dos atos.',a:0,r:'O foco é desempenho: economicidade, eficiência, eficácia e efetividade.',
+f:'Financeira: números. Conformidade: regras. Operacional: resultados.',
+src:'ISSAI 100; NBASP 100 (IRB). '+E},
+
+{d:'au',t:'Normas e princípios',s:'Independência de fato e de aparência.',
+k:'O auditor atua com <b>integridade, independência, objetividade, competência, confidencialidade</b>, <b>ceticismo profissional</b> (mente questionadora) e <b>julgamento profissional</b>.',
+c:[['Independência','situação: livre de influências.'],['Objetividade','atitude mental imparcial.']],
+m:{t:'Ameaças à independência',h:['Situação','Ameaça'],r:[['Audita sistema que ele mesmo implantou','autorrevisão'],['Cônjuge é o gestor auditado','interesse próprio / familiaridade'],['Gestor ameaça representar contra o auditor','intimidação'],['Auditor defende publicamente o programa','defesa']]},
+x:{l:'Norma',c:'ISSAI 130: Código de Ética\nIN SFC/CGU 3/2017: princípios da\nauditoria interna governamental'},
+p:'Ceticismo <b>não</b> é desconfiança presumida: não supõe desonestidade nem honestidade absoluta do gestor.',
+st:['Identifique a relação do auditor com o objeto.','Classifique a ameaça.','Defina a salvaguarda.'],
+q:'O auditor que revisa um sistema que ele mesmo implantou sofre ameaça de autorrevisão.',a:1,r:'Ele avaliaria o próprio trabalho.',
+f:'Independência é de fato e de aparência.',
+src:'ISSAI 130; IN SFC/CGU nº 3/2017. '+E},
+
+{d:'au',t:'Planejamento',s:'Questão, critério, procedimento.',
+k:'Define <b>objetivo, escopo, critérios, materialidade</b> e <b>amostragem</b>. A <b>matriz de planejamento</b> liga cada questão de auditoria às informações, fontes e procedimentos.',
+c:[['Matriz de planejamento','o que perguntar e como responder.'],['Programa de auditoria','passo a passo, responsáveis e prazos.']],
+m:{t:'Uma linha da matriz',h:['Questão','Critério','Procedimento'],r:[['Os pagamentos de TI têm cobertura contratual?','Lei 14.133 e contrato','Confronto nota fiscal × contrato × empenho']]},
+x:{l:'Matriz (colunas)',c:'questão de auditoria\ninformações requeridas\nfontes de informação\nprocedimentos\nlimitações\npossíveis achados'},
+p:'Materialidade não é só <b>valor</b>: natureza (ex.: fraude) e contexto também tornam algo relevante.',
+st:['Formule a questão.','Defina o critério.','Escolha o procedimento que responde.'],
+q:'Um achado de baixo valor monetário nunca será material.',a:0,r:'A natureza e o contexto podem torná-lo material.',
+f:'Questão boa, critério claro, procedimento que responde.',
+src:'TCU, Manual de Auditoria Operacional; NBASP. '+E},
+
+{d:'au',t:'Risco de auditoria',s:'Risco alto, rede mais fina.',
+k:'<b>RA = RI × RC × RD</b>. Inerente e de controle são do auditado; o auditor só controla o <b>risco de detecção</b>. Na auditoria baseada em riscos, prioriza-se pelo produto probabilidade × impacto.',
+c:[['Risco inerente','existe antes de qualquer controle.'],['Risco de controle','o controle não evita ou não detecta.']],
+m:{t:'Ajuste dos testes',h:['RI','RC','RD aceitável','Testes'],r:[['Alto','Alto','Baixo','mais extensos'],['Baixo','Baixo','Alto','menos extensos']]},
+x:{l:'Fórmula',c:'RA = RI × RC × RD\nprioridade = probabilidade × impacto\ntratamento: evitar, mitigar,\n            compartilhar, aceitar'},
+p:'O risco de detecção <b>nunca é zero</b>. Se RI e RC sobem, o RD aceitável <b>cai</b>.',
+st:['Avalie RI e RC.','Fixe o RD aceitável.','Dimensione os testes.'],
+q:'Se o risco inerente e o de controle são altos, o auditor deve aceitar maior risco de detecção.',a:0,r:'Deve reduzir o RD com testes mais extensos.',
+f:'Risco alto no auditado, rede fina no auditor.',
+src:'NBC TA 200; ISSAI 100. '+E},
+
+{d:'au',t:'Controles internos e COSO',s:'Segurança razoável, nunca absoluta.',
+k:'O <b>COSO 2013</b> tem <b>5 componentes e 17 princípios</b>, aplicados a objetivos operacionais, de divulgação e de conformidade. O COSO ERM 2017 tem 5 componentes e 20 princípios.',
+c:[['Preventivo','atua antes: alçada, dupla aprovação, senha.'],['Detectivo','atua depois: conciliação, revisão de log.']],
+m:{t:'Componentes do COSO',h:['Componente','Exemplo'],r:[['Ambiente de controle','código de ética, exemplo da cúpula'],['Avaliação de riscos','mapa de riscos'],['Atividades de controle','segregação de funções'],['Informação e comunicação','relatórios confiáveis'],['Monitoramento','autoavaliação, auditoria interna']]},
+x:{l:'Limitações',c:'conluio\nerro humano\nburla pela administração\ncusto × benefício'},
+p:'Segregação de funções <b>não</b> elimina fraude por <b>conluio</b>. Controle interno dá segurança <b>razoável</b>.',
+st:['Qual objetivo o controle protege?','Preventivo ou detectivo?','Qual componente do COSO?'],
+q:'A segregação de funções elimina o risco de fraude por conluio.',a:0,r:'O conluio é limitação inerente do controle interno.',
+f:'ARAIM: Ambiente, Riscos, Atividades, Informação, Monitoramento.',
+src:'COSO, Internal Control – Integrated Framework (2013); COSO ERM (2017). '+E},
+
+{d:'au',t:'Modelo das Três Linhas',s:'Faz, apoia, avalia.',
+k:'Modelo do IIA (2020): <b>órgão de governança</b> presta contas; a <b>gestão</b> atua na 1ª e 2ª linhas; a <b>auditoria interna</b> é a 3ª linha, com avaliação e assessoria independentes.',
+c:[['2013: Três Linhas de Defesa','foco defensivo, estruturas rígidas.'],['2020: Três Linhas','foco em criar e proteger valor; papéis.']],
+m:{t:'Quem é quem',h:['Ator','Linha'],r:[['Setor que executa a folha','1ª'],['Unidade de riscos e compliance','2ª'],['Auditoria interna governamental','3ª'],['Tribunal de Contas, auditor independente','prestador externo de avaliação']]},
+x:{l:'Estrutura',c:'órgão de governança\n ├─ gestão: 1ª linha (entrega)\n │          2ª linha (apoio, monitora)\n └─ auditoria interna: 3ª linha'},
+p:'1ª e 2ª linhas <b>pertencem à gestão</b>. A auditoria interna se reporta ao órgão de governança com independência.',
+st:['O ator executa, apoia ou avalia?','É da gestão?','É independente?'],
+q:'Uma unidade de auditoria interna governamental atua na 3ª linha.',a:1,r:'Faz avaliação e assessoria independentes e objetivas.',
+f:'1ª faz, 2ª apoia e monitora, 3ª avalia com independência.',
+src:'IIA, Modelo das Três Linhas (2020); IN SFC/CGU nº 3/2017. '+E},
+
+{d:'au',t:'Técnicas e procedimentos',s:'Processo ou número?',
+k:'Técnicas: <b>inspeção, observação, indagação, confirmação externa, recálculo, reexecução e procedimentos analíticos</b>. Elas compõem testes de controle e testes substantivos.',
+c:[['Teste de controle','avalia se o controle funciona.'],['Teste substantivo','busca distorções no número (detalhe ou analítico).']],
+m:{t:'Qual técnica?',h:['Situação','Técnica'],r:[['Pedir ao banco que confirme o saldo','confirmação externa'],['Assistir ao inventário de bens','observação'],['Refazer o cálculo da folha','recálculo'],['Repetir o controle de aprovação','reexecução'],['Comparar gasto mensal com o ano anterior','analítico']]},
+x:{l:'Força da técnica',c:'confirmação externa  > forte\ninspeção de documento > média/forte\nobservação           > só no momento\nindagação isolada    > fraca'},
+p:'Indagação sozinha raramente basta. A observação só prova o que ocorreu <b>no momento</b> observado.',
+st:['Avalio o controle ou o valor?','Qual evidência quero?','Escolha a técnica.'],
+q:'Pedir ao banco que confirme o saldo da conta é uma confirmação externa (circularização).',a:1,r:'A evidência vem de terceiro independente.',
+f:'Teste de controle olha o processo; substantivo olha o número.',
+src:'NBC TA 500; ISSAI 100. '+E},
+
+{d:'au',t:'Evidências e papéis de trabalho',s:'Quanto e quão boa.',
+k:'Evidência deve ser <b>suficiente</b> (quantidade) e <b>adequada</b> (qualidade: relevância e confiabilidade). Papéis de trabalho registram planejamento, execução e conclusões.',
+c:[['Mais confiável','externa, obtida pelo auditor, documental, original.'],['Menos confiável','interna, indireta, oral, cópia.']],
+m:{t:'Compare a confiabilidade',h:['Evidência','Confiabilidade'],r:[['Confirmação do banco','alta'],['Extrato baixado pelo auditor no sistema','alta'],['Planilha enviada pelo gestor','média'],['Declaração oral do gestor','baixa']]},
+x:{l:'Papéis de trabalho',c:'permanentes: usados em vários anos\ncorrentes:   do trabalho atual\nsão do órgão de auditoria\nhash + cadeia de custódia\npara evidência digital'},
+p:'Muita evidência <b>não compensa</b> evidência de baixa qualidade. O papel deve permitir que outro auditor experiente entenda o trabalho.',
+st:['A evidência é relevante?','É confiável?','É suficiente para concluir?'],
+q:'A declaração oral do gestor é mais confiável que a confirmação externa.',a:0,r:'Evidência externa e documental é mais confiável.',
+f:'Suficiente é quanto; adequada é quão boa.',
+src:'NBC TA 500 e 230; ISSAI 100. '+E},
+
+{d:'au',t:'Achados de auditoria',s:'Deveria ser × é.',
+k:'Achado é a diferença entre a <b>condição</b> e o <b>critério</b>. Tem quatro atributos: <b>critério, condição, causa e efeito</b>.',
+c:[['Irregularidade','ilegalidade ou dano ao erário.'],['Impropriedade','falha formal, sem dano.']],
+m:{t:'Achado em contrato de TI',h:['Atributo','Exemplo'],r:[['Critério','SLA de 4 h para chamado crítico'],['Condição','média de 12 h, sem glosa'],['Causa','fiscal sem ferramenta de medição'],['Efeito','pagamento integral por serviço inferior']]},
+x:{l:'Fórmula',c:'achado = condição ≠ critério\ncausa  -> explica\nefeito -> mede\nrecomendação -> ataca a causa'},
+p:'A recomendação deve atacar a <b>causa</b>, não o efeito.',
+st:['O que deveria ser?','O que é?','Por quê, e e daí?'],
+q:'A condição é a situação que deveria existir segundo a norma.',a:0,r:'Isso é o critério; a condição é a situação encontrada.',
+f:'Critério: deveria. Condição: é. Causa: por quê. Efeito: e daí?',
+src:'TCU, Padrões de Auditoria de Conformidade; ISSAI 400. '+E},
+
+{d:'au',t:'Relatórios e monitoramento',s:'Recomendação sem follow-up é papel.',
+k:'O relatório deve ser <b>claro, conciso, completo, objetivo, convincente, tempestivo e construtivo</b>. O gestor se manifesta sobre os achados, apresenta <b>plano de ação</b> e a auditoria <b>monitora</b>.',
+c:[['Relatório preliminar','leva os achados ao gestor para comentários.'],['Relatório final','incorpora a manifestação e as recomendações.']],
+m:{t:'Fluxo de comunicação',h:['Etapa','Produto'],r:[['Execução','matriz de achados'],['Comunicação','relatório preliminar'],['Manifestação','comentários do gestor'],['Conclusão','relatório final'],['Pós-auditoria','plano de ação e monitoramento']]},
+x:{l:'Situação da recomendação',c:'implementada\nem implementação\nnão implementada\nnão mais aplicável'},
+p:'Monitoramento <b>não</b> é nova auditoria completa: verifica a implementação das recomendações.',
+st:['Ouça o gestor.','Conclua com recomendação.','Acompanhe o plano de ação.'],
+q:'Ouvir o gestor sobre os achados antes do relatório final fortalece o relatório.',a:1,r:'Garante contraditório e precisão.',
+f:'Sem monitoramento, recomendação vira papel.',
+src:'IN SFC/CGU nº 3/2017; ISSAI 100. '+E},
+
+{d:'au',t:'Fraudes e irregularidades',s:'Preço ou pagamento?',
+k:'<b>Fraude</b> é intencional; <b>erro</b> não. O triângulo da fraude reúne <b>pressão, oportunidade e racionalização</b>. Prevenir é dever primário da gestão.',
+c:[['Sobrepreço','preço orçado ou contratado acima do referencial de mercado.'],['Superfaturamento','dano efetivo: medição a maior, qualidade inferior, pagamento indevido.']],
+m:{t:'Classifique',h:['Caso','Classificação'],r:[['Notebook orçado 40% acima do painel de preços','sobrepreço'],['Pagas 100 licenças, instaladas 70','superfaturamento'],['Digitação errada no empenho','erro'],['Fiscal recebe vantagem para atestar','corrupção']]},
+x:{l:'Lei 14.133/2021',c:'art. 6º, LVI  -> sobrepreço\nart. 6º, LVII -> superfaturamento\ncruzar sócios de fornecedores com\nservidores -> conflito de interesses'},
+p:'Pode haver superfaturamento <b>sem</b> sobrepreço (preço certo, quantidade medida a maior). O auditor não garante detectar fraude oculta.',
+st:['Houve intenção?','O problema está no preço ou no pagamento?','Há dano efetivo?'],
+q:'Todo superfaturamento pressupõe sobrepreço.',a:0,r:'Medição a maior com preço correto já é superfaturamento.',
+f:'Sobrepreço está no preço; superfaturamento, no pagamento.',
+src:'Lei nº 14.133/2021, art. 6º; Cressey (triângulo da fraude). '+E},
+
+{d:'au',t:'Controle interno e externo',s:'Interno apoia; externo julga.',
+k:'A CF/88 (art. 70) prevê fiscalização <b>contábil, financeira, orçamentária, operacional e patrimonial</b> quanto à legalidade, legitimidade e economicidade. O externo é do Legislativo com o Tribunal de Contas; cada Poder mantém controle interno (art. 74).',
+c:[['Controle interno','dentro do próprio Poder; apoia o externo.'],['Controle externo','Legislativo, com auxílio do Tribunal de Contas.']],
+m:{t:'No Maranhão',h:['Órgão','Papel'],r:[['Assembleia Legislativa','titular do controle externo'],['TCE-MA','auxilia e julga contas'],['STC','órgão central do controle interno do Executivo'],['Cidadão','pode denunciar ao TCE (art. 74, §2º)']]},
+x:{l:'CF/88',c:'art. 70: fiscalização e 3 critérios\nart. 71: competências do TCU\nart. 74, §1º: responsável pelo controle\n  interno que souber de irregularidade\n  e não comunicar responde solidariamente\nart. 75: simetria nos estados'},
+p:'Governança pública: <b>liderança, estratégia e controle</b>. Accountability horizontal (entre órgãos) × vertical (eleitor e sociedade).',
+st:['Quem fiscaliza: interno ou externo?','Qual o critério do art. 70?','Há dever de comunicar?'],
+q:'O responsável pelo controle interno que souber de irregularidade e não der ciência ao Tribunal de Contas responde solidariamente.',a:1,r:'É o art. 74, §1º, da CF, aplicado por simetria.',
+f:'Interno apoia; externo julga com o Tribunal de Contas.',
+src:'CF/88, arts. 70 a 75; Decreto nº 9.203/2017 (referência de governança). '+E},
+
+{d:'au',t:'Conformidade e operacional',s:'Custo, relação, meta, impacto.',
+k:'A <b>conformidade</b> verifica legalidade, legitimidade e economicidade de atos, contratos e procedimentos. A <b>operacional</b> avalia os <b>4 Es</b> com indicadores de desempenho.',
+c:[['Eficácia','a meta foi atingida?'],['Efetividade','o problema foi resolvido (impacto)?']],
+m:{t:'Programa de vacinação',h:['Dimensão','Exemplo'],r:[['Economicidade','doses ao menor custo com qualidade'],['Eficiência','doses aplicadas por real gasto'],['Eficácia','meta de 90% de cobertura atingida'],['Efetividade','queda das internações']]},
+x:{l:'Indicadores',c:'insumo -> processo -> produto\n       -> resultado -> impacto\neficiência = produtos ÷ insumos'},
+p:'Cumprir a meta (eficácia) <b>não</b> prova que o problema foi resolvido (efetividade).',
+st:['Olha custo, relação, meta ou impacto?','Escolha o indicador.','Compare com o critério.'],
+q:'Comparar a cobertura vacinal alcançada com a meta mede a efetividade.',a:0,r:'Comparar com a meta mede eficácia.',
+f:'Econ: custo. Eficiência: relação. Eficácia: meta. Efetividade: impacto.',
+src:'ISSAI 300 e 400; TCU, Manual de Auditoria Operacional. '+E},
+
+{d:'au',t:'Avaliação, consultoria e apuração',s:'Opina, aconselha, esclarece.',
+k:'<b>Avaliação</b>: exame objetivo de evidências para opinião independente. <b>Consultoria</b>: assessoramento, aconselhamento e facilitação pactuados com o gestor. <b>Apuração</b>: esclarece fatos e preserva provas de possível irregularidade.',
+c:[['Avaliação','auditoria define escopo e conclui.'],['Consultoria','gestor pede; auditor não assume gestão.']],
+m:{t:'Qual forma de atuação?',h:['Demanda','Forma'],r:[['Gestor pede ajuda para desenhar controles do novo sistema','consultoria'],['Plano anual: examinar a folha','avaliação'],['Denúncia de pagamento a servidor fantasma','apuração'],['Infração disciplinar comprovada','encaminhar à corregedoria']]},
+x:{l:'Separe os processos',c:'apuração (controle interno): fatos,\n  provas, prejuízo, comunicação\ninvestigação correcional: PAD,\n  sindicância\nprocesso sancionador: PAR\n  (Lei 12.846/2013)'},
+p:'Na consultoria o auditor <b>não assume</b> responsabilidades gerenciais. A apuração do controle interno <b>não</b> aplica sanção.',
+st:['Quem pediu e por quê?','Há opinião, conselho ou fato a esclarecer?','Para quem vai o resultado?'],
+q:'Na consultoria, a auditoria interna pode assumir a gestão dos riscos do órgão.',a:0,r:'Isso fere a salvaguarda de objetividade.',
+f:'Avaliar opina; consultar aconselha; apurar esclarece. Punir é outro processo.',
+src:'IN SFC/CGU nº 3/2017; IIA, Normas Globais de Auditoria Interna (2024). '+E},
+
+/* ===================== TI ===================== */
+{d:'ti',t:'Governança × gestão de TI',s:'Governança decide; gestão executa.',
+k:'<b>Governança</b> avalia, dirige e monitora (EDM), papel da alta administração. <b>Gestão</b> planeja, constrói, executa e monitora. O COBIT 2019 tem <b>40 objetivos</b> em 5 domínios.',
+c:[['Governança (EDM)','define direção, prioriza, cobra resultados.'],['Gestão (APO, BAI, DSS, MEA)','executa conforme a direção.']],
+m:{t:'Governança ou gestão?',h:['Atividade','Tipo'],r:[['Aprovar o PDTI alinhado ao plano estratégico','governança'],['Operar a central de serviços','gestão'],['Definir o apetite a risco de TI','governança'],['Gerenciar mudanças','gestão']]},
+x:{l:'COBIT 2019',c:'EDM  avaliar, dirigir, monitorar\nAPO  alinhar, planejar, organizar\nBAI  construir, adquirir, implementar\nDSS  entregar, servir, suportar\nMEA  monitorar, avaliar, analisar'},
+p:'COBIT 2019 tem <b>objetivos</b> (40), não os 37 processos do COBIT 5. A ISO/IEC 38500 tem 6 princípios: responsabilidade, estratégia, aquisição, desempenho, conformidade e comportamento humano.',
+st:['Quem decide? Governança.','Quem executa? Gestão.','Ache o domínio COBIT.'],
+q:'No COBIT 2019, garantir a otimização de riscos (EDM03) é objetivo de governança.',a:1,r:'Está no domínio EDM.',
+f:'Governança dá o rumo; gestão rema.',
+src:'ISACA, COBIT 2019; ISO/IEC 38500. '+E},
+
+{d:'ti',t:'Gestão de serviços (ITIL 4)',s:'Incidente apaga, problema investiga.',
+k:'O ITIL 4 organiza o <b>sistema de valor de serviço</b>: princípios, governança, cadeia de valor (6 atividades), <b>34 práticas</b> e melhoria contínua, em <b>4 dimensões</b>.',
+c:[['Incidente','interrupção não planejada; restaurar rápido.'],['Problema','causa de um ou mais incidentes; eliminar a raiz.']],
+m:{t:'Qual prática?',h:['Situação','Prática'],r:[['Sistema fora do ar às 9h','gerenciamento de incidente'],['Mesma queda toda segunda','gerenciamento de problema'],['Pedido de novo acesso','gerenciamento de requisição'],['Atualizar o banco de produção','habilitação de mudança']]},
+x:{l:'Contratos de nível',c:'SLA: provedor × cliente\nOLA: entre equipes internas\nUC:  provedor × fornecedor externo'},
+p:'ITIL 4 fala em <b>práticas</b>, não processos. Um problema pode ser identificado <b>sem</b> incidente (proativo).',
+st:['Serviço parado? Incidente.','Repetição? Problema.','Pedido padrão? Requisição.'],
+q:'Restaurar rapidamente o serviço com uma solução de contorno é objetivo do gerenciamento de problemas.',a:0,r:'É objetivo do gerenciamento de incidentes.',
+f:'Incidente apaga o fogo; problema acha quem acendeu.',
+src:'AXELOS, ITIL 4 Foundation. '+E},
+
+{d:'ti',t:'Riscos e continuidade',s:'RPO olha para trás; RTO para frente.',
+k:'A <b>BIA</b> (análise de impacto no negócio) define o que é crítico e fixa <b>RPO</b> e <b>RTO</b>. Daí saem a estratégia de continuidade e o plano de recuperação de desastres.',
+c:[['RPO','quanto dado posso perder (tempo para trás).'],['RTO','em quanto tempo o serviço volta.']],
+m:{t:'Metas por sistema',h:['Sistema','RPO','RTO','Estratégia'],r:[['Folha de pagamento','1 h','4 h','replicação + site quente'],['Portal de notícias','24 h','48 h','backup diário + site frio']]},
+x:{l:'Ciclo',c:'gestão de riscos (ISO 31000/27005):\n identificar -> analisar -> avaliar\n -> tratar -> monitorar\ncontinuidade: ISO 22301\nsites: quente, morno, frio'},
+p:'O <b>RPO</b> define a frequência mínima de backup. A BIA vem <b>antes</b> da escolha da estratégia.',
+st:['Faça a BIA.','Fixe RPO e RTO.','Escolha a estratégia e teste.'],
+q:'Backup diário é compatível com RPO de 1 hora.',a:0,r:'Poderia perder até 24 h de dados.',
+f:'RPO: dados perdidos. RTO: tempo parado.',
+src:'ISO 22301; ISO 31000; ISO/IEC 27005. '+E},
+
+{d:'ti',t:'Auditoria de TI: controles',s:'ITGC é o alicerce.',
+k:'<b>Controles gerais de TI (ITGC)</b> cobrem acessos, mudanças, operações e desenvolvimento. <b>Controles de aplicação</b> cobrem entrada, processamento, saída e interfaces de cada sistema.',
+c:[['Controle geral','vale para o ambiente todo.'],['Controle de aplicação','vale para um sistema ou transação.']],
+m:{t:'Classifique',h:['Controle','Tipo'],r:[['Revisão trimestral de acessos','geral'],['Aprovação de mudança antes da produção','geral'],['Campo CPF valida dígito','aplicação (entrada)'],['Total de lote conferido','aplicação (processamento)']]},
+x:{l:'Lógica do teste',c:'ITGC eficaz\n -> controle automatizado confiável\n -> pode testar poucos casos\nITGC falho\n -> mais testes substantivos'},
+p:'Se a gestão de mudanças falha, ninguém garante que o controle automatizado testado é o que roda hoje.',
+st:['Avalie os ITGC.','Depois os controles de aplicação.','Ajuste os testes substantivos.'],
+q:'Falhas na gestão de mudanças não afetam a confiança nos controles automatizados.',a:0,r:'O programa pode ter sido alterado sem controle.',
+f:'ITGC é a fundação; aplicação é a parede.',
+src:'ISACA, ITAF; IIA, GTAG; COBIT 2019. '+E},
+
+{d:'ti',t:'Técnicas de auditoria de TI',s:'Dado falso ou programa do auditor?',
+k:'<b>CAATs</b> são técnicas assistidas por computador: software de auditoria, dados de teste, ITF, simulação paralela, módulos embutidos, análise de logs.',
+c:[['Dados de teste','dados fictícios no programa real.'],['Simulação paralela','dados reais no programa do auditor.']],
+m:{t:'Como funciona',h:['Técnica','Ideia'],r:[['ITF (teste integrado)','entidade fictícia dentro da produção'],['Módulo embutido (SCARF)','captura transações durante o uso'],['Snapshot','fotografa a transação a cada etapa'],['Software generalizado','extrai, filtra e cruza bases']]},
+x:{l:'SQL de auditoria',c:'-- servidores sem lotação válida\nSELECT s.matricula\n  FROM servidores s\n  LEFT JOIN lotacoes l\n    ON l.id = s.lotacao_id\n WHERE l.id IS NULL;'},
+p:'O ITF lança dados fictícios na produção: é preciso <b>estornar</b> para não contaminar relatórios e contabilidade.',
+st:['Quem fornece os dados?','Quem fornece o programa?','Há impacto na produção?'],
+q:'Na simulação paralela, o auditor processa dados fictícios no sistema do auditado.',a:0,r:'Isso é dados de teste; na simulação ele reprocessa dados reais com seu programa.',
+f:'Teste: dado falso, programa real. Simulação: dado real, programa do auditor.',
+src:'ISACA, CISA Review Manual; ISACA, ITAF. '+E},
+
+{d:'ti',t:'Segurança da informação',s:'Cifra esconde; hash acusa.',
+k:'Pilares: <b>confidencialidade, integridade, disponibilidade</b>, mais autenticidade e não repúdio. A ISO/IEC 27001:2022 traz o SGSI e <b>93 controles</b> no Anexo A, em 4 temas.',
+c:[['ISO/IEC 27001','requisitos do SGSI; certificável.'],['ISO/IEC 27002','diretrizes dos controles; não certificável.']],
+m:{t:'Qual pilar foi atingido?',h:['Evento','Pilar'],r:[['Ransomware cifra a base','disponibilidade'],['Vazamento de CPFs','confidencialidade'],['Valor da folha alterado','integridade'],['Servidor nega ter assinado o e-mail','não repúdio']]},
+x:{l:'Anexo A (2022)',c:'organizacionais: 37\npessoas:         8\nfísicos:        14\ntecnológicos:   34\ntotal:          93'},
+p:'Hash garante <b>integridade</b>, não sigilo. Assinatura digital garante autenticidade, integridade e não repúdio, <b>não</b> confidencialidade.',
+st:['O que foi violado?','Qual pilar?','Qual controle trata?'],
+q:'A assinatura digital garante a confidencialidade da mensagem.',a:0,r:'Sigilo exige cifração.',
+f:'Cifra esconde; hash acusa; assinatura identifica.',
+src:'ISO/IEC 27001:2022; ISO/IEC 27002:2022. '+E},
+
+{d:'ti',t:'Controle de acesso',s:'Quem é, o que pode, o que fez.',
+k:'<b>AAA</b>: autenticação, autorização e auditoria. Princípios: <b>menor privilégio</b>, necessidade de conhecer e <b>segregação de funções</b>. MFA combina fatores de categorias diferentes.',
+c:[['RBAC','permissão por papel ou cargo.'],['ABAC','permissão por atributos e contexto.']],
+m:{t:'Testes de auditoria',h:['Teste','Achado típico'],r:[['Desligados no RH × contas ativas','contas órfãs'],['Contas genéricas (admin)','sem responsabilização'],['Quem cadastra e aprova pagamento','conflito de segregação'],['Revisão periódica de perfis','acúmulo de privilégios']]},
+x:{l:'SQL',c:'SELECT u.login\n  FROM usuarios u\n  JOIN rh_servidores s\n    ON s.matricula = u.matricula\n WHERE s.situacao = \'DESLIGADO\'\n   AND u.ativo = \'S\';'},
+p:'Senha + PIN é <b>um</b> fator só (ambos “algo que sabe”). MFA real: sabe + tem, ou sabe + é.',
+st:['Identificar e autenticar.','Autorizar pelo mínimo.','Registrar e revisar.'],
+q:'Senha e pergunta secreta constituem autenticação multifator.',a:0,r:'São dois itens da mesma categoria: algo que sabe.',
+f:'Autenticar: quem é. Autorizar: o que pode. Auditar: o que fez.',
+src:'ISO/IEC 27002:2022 (controles 5.15 a 5.18, 8.5); NIST SP 800-63. '+E},
+
+{d:'ti',t:'Backup e recuperação',s:'Backup não testado é esperança.',
+k:'Tipos: <b>completo</b>, <b>incremental</b> (desde o último backup de qualquer tipo) e <b>diferencial</b> (desde o último completo). Regra <b>3-2-1</b> e cópia offline ou imutável contra ransomware.',
+c:[['Incremental','backup rápido; restauração longa.'],['Diferencial','cresce a cada dia; restaura com 2 conjuntos.']],
+m:{t:'Restaurar na quarta',h:['Esquema','Precisa de'],r:[['Domingo completo + incrementais','completo + seg + ter'],['Domingo completo + diferenciais','completo + ter (último)']]},
+x:{l:'Regra 3-2-1',c:'3 cópias dos dados\n2 tipos de mídia\n1 cópia fora do local\n+ teste periódico de restauração'},
+p:'<b>RAID, replicação e snapshot não são backup</b>: um erro ou ransomware se replica junto.',
+st:['Qual o RPO?','Qual o tipo de backup?','Quando foi o último teste?'],
+q:'Para restaurar com diferenciais, basta o último completo e o último diferencial.',a:1,r:'O diferencial acumula tudo desde o completo.',
+f:'Incremental: desde o último. Diferencial: desde o completo.',
+src:'ISO/IEC 27002:2022 (controle 8.13); NIST SP 800-34. '+E},
+
+{d:'ti',t:'Incidentes de segurança',s:'Contenha sem destruir a prova.',
+k:'Ciclo clássico (NIST SP 800-61 r2): <b>preparação; detecção e análise; contenção, erradicação e recuperação; pós-incidente</b>. A revisão 3 (2025) alinha o tema ao NIST CSF 2.0.',
+c:[['Evento','ocorrência observável qualquer.'],['Incidente','evento adverso que ameaça a segurança.']],
+m:{t:'Ação por fase',h:['Fase','Ação'],r:[['Preparação','equipe (ETIR), playbooks, logs'],['Detecção','SIEM alerta, triagem'],['Contenção','isolar a máquina da rede'],['Erradicação','remover malware, corrigir falha'],['Pós-incidente','lições aprendidas']]},
+x:{l:'LGPD',c:'art. 48: incidente com risco ou\ndano relevante -> comunicar ANPD\ne titulares\nRes. CD/ANPD nº 15/2024:\n  prazo de 3 dias úteis'},
+p:'Desligar o servidor na hora pode <b>apagar a memória volátil</b>. Isole da rede e preserve a evidência.',
+st:['Detecte e classifique.','Contenha e preserve evidências.','Recupere e registre lições.'],
+q:'Incidente com dados pessoais que possa gerar risco ou dano relevante deve ser comunicado à ANPD e aos titulares.',a:1,r:'É o art. 48 da LGPD.',
+f:'Prepare, detecte, contenha, erradique, recupere, aprenda.',
+src:'NIST SP 800-61 r2 e r3; Lei nº 13.709/2018, art. 48; Res. CD/ANPD nº 15/2024. '+E},
+
+{d:'ti',t:'Desenvolvimento de sistemas',s:'Quem codifica não publica.',
+k:'O ciclo de vida vai de requisitos a manutenção, em cascata, iterativo ou ágil. Controles: <b>ambientes segregados</b>, versionamento, testes, homologação, gestão de mudanças e revisão de código.',
+c:[['Teste de sistema','a equipe técnica valida o todo.'],['Homologação','o usuário aceita o que recebeu.']],
+m:{t:'Achado × risco',h:['Achado','Risco'],r:[['Desenvolvedor publica em produção','mudança não autorizada'],['Sem versionamento','perda de rastreabilidade'],['Teste com dados reais sem máscara','vazamento de dados'],['Requisito sem aprovação','sistema que não atende']]},
+x:{l:'Manutenção',c:'corretiva:  conserta defeito\nadaptativa: ajusta a ambiente/lei\nevolutiva:  nova funcionalidade\npreventiva: evita falha futura'},
+p:'Ágil <b>não dispensa</b> controle: exige definição de pronto, rastreabilidade e testes automatizados.',
+st:['O requisito foi aprovado?','Foi testado e homologado?','A mudança foi autorizada?'],
+q:'Desenvolvedor que publica em produção sem homologação viola a segregação de funções e de ambientes.',a:1,r:'Quem escreve o código não deve promovê-lo à produção.',
+f:'Desenvolvimento, homologação e produção: três portas.',
+src:'ISO/IEC 27002:2022 (controles 8.25 a 8.33); ISO/IEC 12207. '+E},
+
+{d:'ti',t:'SQL para auditoria',s:'WHERE filtra linha; HAVING, grupo.',
+k:'SQL permite testar <b>populações inteiras</b>: duplicidades com GROUP BY e HAVING, órfãos com LEFT JOIN e IS NULL, totais por grupo com funções de janela.',
+c:[['WHERE','filtra linhas antes de agrupar.'],['HAVING','filtra grupos depois de agrupar.']],
+m:{t:'Pagamentos',h:['CNPJ','NF','Valor','Vezes'],r:[['11.111','501','5.000','2'],['22.222','77','1.200','1'],['33.333','90','800','3']]},
+x:{l:'SQL',c:'SELECT cnpj, nf, valor,\n       COUNT(*) AS vezes\n  FROM pagamentos\n GROUP BY cnpj, nf, valor\nHAVING COUNT(*) > 1;'},
+p:'WHERE <b>não</b> aceita função de agregação. COUNT(coluna) ignora NULL; COUNT(*) conta todas as linhas.',
+st:['Defina a chave da duplicidade.','Agrupe por ela.','Filtre com HAVING.'],
+q:'A consulta do exemplo retorna todos os pagamentos da tabela.',a:0,r:'Retorna só as combinações repetidas (NF 501 e 90).',
+f:'WHERE filtra linha; HAVING filtra grupo.',
+src:'ISO/IEC 9075 (SQL); Oracle Database SQL Language Reference. '+E},
+
+{d:'ti',t:'Integridade e trilhas',s:'Log bom não se edita.',
+k:'Transações seguem <b>ACID</b>. A integridade vem de chave primária, estrangeira e CHECK. A <b>trilha de auditoria</b> registra quem, o quê, quando, de onde, valor antigo e novo.',
+c:[['Atomicidade','tudo ou nada.'],['Durabilidade','o commit sobrevive a falhas.']],
+m:{t:'Anomalias e isolamento',h:['Anomalia','Nível que evita'],r:[['Leitura suja','Read Committed'],['Leitura não repetível','Repeatable Read'],['Leitura fantasma','Serializable']]},
+x:{l:'Trigger (Oracle)',c:'CREATE OR REPLACE TRIGGER trg_aud_folha\nAFTER UPDATE OF valor ON folha\nFOR EACH ROW\nBEGIN\n  INSERT INTO aud_folha\n  VALUES (:OLD.id, :OLD.valor,\n          :NEW.valor, USER, SYSTIMESTAMP);\nEND;'},
+p:'Trilha que o próprio DBA apaga sem registro <b>não é confiável</b>: separe funções e envie o log a repositório protegido, com relógio sincronizado.',
+st:['A trilha cobre quem, o quê e quando?','Ela é protegida contra alteração?','Alguém a revisa?'],
+q:'O nível Serializable evita a leitura fantasma.',a:1,r:'É o nível mais restritivo.',
+f:'Quem, o quê, quando, de onde — e ninguém edita.',
+src:'Elmasri e Navathe, Sistemas de Banco de Dados; Oracle Database Security Guide. '+E},
+
+{d:'ti',t:'Qualidade de dados',s:'Válido é formato; exato é verdade.',
+k:'Governança de dados define <b>dono, curador e custodiante</b>. Dimensões de qualidade: <b>completude, exatidão, consistência, tempestividade, validade e unicidade</b>.',
+c:[['Validade','respeita formato e regra.'],['Exatidão','corresponde à realidade.']],
+m:{t:'Qual dimensão falhou?',h:['Problema','Dimensão'],r:[['CPF em branco','completude'],['CPF com 10 dígitos','validade'],['Servidor com duas matrículas iguais','unicidade'],['Endereço diferente em dois sistemas','consistência'],['Base de óbitos de 2023 usada em 2026','tempestividade']]},
+x:{l:'Ciclo do dado',c:'coleta -> tratamento\n(limpeza, padronização,\n deduplicação) -> análise\nmetadados + catálogo + linhagem'},
+p:'Dado <b>válido</b> pode ser <b>inexato</b>: um CPF com dígito correto pode ser de outra pessoa.',
+st:['O dado existe?','Respeita o formato?','Bate com a realidade e com outras bases?'],
+q:'CPF com dígito verificador correto garante a exatidão do dado.',a:0,r:'Garante só a validade do formato.',
+f:'Válido é o formato; exato é a verdade.',
+src:'DAMA International, DMBOK 2; ISO 8000. '+E},
+
+{d:'ti',t:'Análise e cruzamento de dados',s:'Cruzamento aponta; evidência prova.',
+k:'Cruzar bases governamentais revela <b>inconsistências, anomalias e indícios</b>: pagamentos a falecidos, acúmulo de cargos, fornecedor ligado a servidor, fracionamento de despesa.',
+c:[['Indício','sinal que pede verificação.'],['Achado','fato confirmado por evidência.']],
+m:{t:'Cruzamentos clássicos',h:['Bases','Indício'],r:[['Folha × registro de óbitos','pagamento a falecido'],['Folha estadual × municipal','acúmulo de cargos'],['Sócios de fornecedores × servidores','conflito de interesses'],['Fornecedores × endereço e telefone','empresas de fachada']]},
+x:{l:'Lei de Benford',c:'P(d) = log10(1 + 1/d)\nprimeiro dígito 1: ≈ 30,1%\nprimeiro dígito 9: ≈ 4,6%\noutlier: z-score, intervalo interquartil'},
+p:'Benford <b>não</b> vale para números atribuídos (CPF, telefone) nem para valores com teto ou tabelados.',
+st:['Defina a pergunta.','Cruze e filtre.','Confirme cada indício com evidência.'],
+q:'Pela Lei de Benford, cerca de 30% dos números começam com o dígito 1.',a:1,r:'log10(2) ≈ 0,301.',
+f:'Cruzamento aponta; evidência confirma.',
+src:'Nigrini, Benford’s Law; TCU, Referencial de Análise de Dados. '+E},
+
+{d:'ti',t:'Mineração de dados',s:'Dos que acusei, quantos acertei?',
+k:'Processos: <b>KDD</b> e <b>CRISP-DM</b>. Tarefas: classificação e regressão (supervisionadas), agrupamento e regras de associação (não supervisionadas), detecção de anomalias.',
+c:[['Supervisionado','tem rótulo: classificação.'],['Não supervisionado','sem rótulo: agrupamento (k-means).']],
+m:{t:'Modelo marcou 50 contratos',h:['Resultado','Qtde'],r:[['Irregular e marcado (VP)','40'],['Regular e marcado (FP)','10'],['Irregular não marcado (FN)','20'],['Precisão / recall','80% / 66,7%']]},
+x:{l:'Métricas',c:'precisão = VP ÷ (VP + FP) = 40/50\nrecall   = VP ÷ (VP + FN) = 40/60\nF1 = 2·P·R ÷ (P + R)\nassociação: suporte, confiança, lift'},
+p:'Com classes desbalanceadas, a acurácia engana. Em fraude, o <b>recall</b> pesa: não deixar irregular escapar.',
+st:['Há rótulo?','Escolha a tarefa.','Meça com a métrica certa.'],
+q:'No exemplo, o recall do modelo é 80%.',a:0,r:'80% é a precisão; o recall é 40 ÷ 60 ≈ 66,7%.',
+f:'Precisão: acertei quem acusei? Recall: peguei os culpados?',
+src:'Han, Kamber e Pei, Data Mining; CRISP-DM 1.0. '+E},
+
+{d:'ti',t:'Redes e protocolos',s:'Roteador pensa IP; switch, MAC.',
+k:'O modelo <b>OSI</b> tem 7 camadas; o <b>TCP/IP</b>, 4. TCP é orientado à conexão e confiável; UDP é sem conexão e mais leve.',
+c:[['TCP','handshake em 3 vias, garante entrega e ordem.'],['UDP','sem conexão; DNS, streaming, VoIP.']],
+m:{t:'Portas que caem',h:['Protocolo','Camada','Porta'],r:[['HTTP / HTTPS','aplicação','80 / 443'],['DNS','aplicação','53'],['SSH','aplicação','22'],['SMTP','aplicação','25 (587 envio)'],['RDP','aplicação','3389']]},
+x:{l:'Equipamentos',c:'hub      -> camada 1 (física)\nswitch   -> camada 2 (MAC)\nroteador -> camada 3 (IP)\nIP privado: 10/8, 172.16/12,\n            192.168/16'},
+p:'DNS usa sobretudo <b>UDP 53</b>, mas usa TCP em transferência de zona e respostas grandes. HTTPS é HTTP sobre TLS.',
+st:['Qual camada?','Qual protocolo?','Qual porta?'],
+q:'O switch tradicional atua na camada 3, encaminhando por endereço IP.',a:0,r:'Encaminha por MAC, na camada 2.',
+f:'Roteador pensa em IP; switch pensa em MAC.',
+src:'Tanenbaum, Redes de Computadores; RFC 793 e 1035. '+E},
+
+{d:'ti',t:'Segurança de redes',s:'IDS avisa; IPS barra.',
+k:'Defesa em camadas: <b>firewall</b>, IDS/IPS, <b>DMZ</b>, VPN, segmentação e <b>Zero Trust</b> (nunca confiar, sempre verificar). O SIEM correlaciona logs.',
+c:[['IDS','passivo: detecta e alerta.'],['IPS','em linha: detecta e bloqueia.']],
+m:{t:'Ataque × contramedida',h:['Ataque','Contramedida'],r:[['SQL injection','consultas parametrizadas, WAF'],['DDoS','mitigação no provedor, CDN'],['Man-in-the-middle','TLS, certificados'],['Phishing','MFA, treinamento'],['Movimento lateral','segmentação, Zero Trust']]},
+x:{l:'Firewall',c:'filtro de pacotes: cabeçalho\nstateful:  acompanha a conexão\nNGFW:      inspeciona aplicação\nWAF:       protege aplicação web'},
+p:'IDS <b>não bloqueia</b>. WAF protege a aplicação web; não substitui o firewall de rede.',
+st:['Qual o vetor?','Qual camada protege?','Detecta ou bloqueia?'],
+q:'Um IPS em linha pode bloquear tráfego malicioso em tempo real.',a:1,r:'Fica no caminho do tráfego.',
+f:'IDS avisa; IPS barra.',
+src:'NIST SP 800-41 e 800-207 (Zero Trust); OWASP Top 10. '+E},
+
+{d:'ti',t:'Virtualização e nuvem',s:'Aluga máquina, plataforma ou sistema.',
+k:'Hipervisor <b>tipo 1</b> roda no hardware; <b>tipo 2</b> sobre um SO. Pelo NIST, nuvem tem <b>5 características</b>, <b>3 modelos de serviço</b> e <b>4 de implantação</b>.',
+c:[['Máquina virtual','SO próprio sobre hipervisor.'],['Contêiner','compartilha o kernel do host.']],
+m:{t:'Quem gerencia o quê',h:['Modelo','Cliente gerencia','Exemplo'],r:[['IaaS','SO, aplicação, dados','máquinas virtuais'],['PaaS','aplicação e dados','banco gerenciado'],['SaaS','dados, acessos, configuração','e-mail corporativo']]},
+x:{l:'NIST SP 800-145',c:'autoatendimento sob demanda\namplo acesso à rede\npool de recursos\nelasticidade rápida\nserviço medido\nimplantação: pública, privada,\ncomunitária, híbrida'},
+p:'Em qualquer modelo, <b>dados e acessos</b> continuam responsabilidade do cliente. Riscos: dependência do fornecedor e localização dos dados.',
+st:['Qual o modelo de serviço?','O que fica com o cliente?','Quais riscos contratuais?'],
+q:'No SaaS, o cliente gerencia o sistema operacional.',a:0,r:'No SaaS o provedor gerencia toda a pilha até a aplicação.',
+f:'IaaS: máquina. PaaS: plataforma. SaaS: sistema.',
+src:'NIST SP 800-145. '+E},
+
+{d:'ti',t:'Armazenamento e servidores',s:'SAN entrega bloco; NAS, arquivo.',
+k:'<b>DAS</b> fica no servidor; <b>NAS</b> compartilha arquivos pela rede (NFS, SMB); <b>SAN</b> entrega blocos (Fibre Channel, iSCSI). RAID dá desempenho e tolerância a falhas.',
+c:[['RAID 5','paridade distribuída; tolera 1 disco.'],['RAID 6','dupla paridade; tolera 2 discos.']],
+m:{t:'Níveis de RAID (n discos)',h:['RAID','Mín.','Tolera','Útil'],r:[['0','2','0','n'],['1','2','1 por par','n/2'],['5','3','1','n − 1'],['6','4','2','n − 2'],['10','4','1 por par','n/2']]},
+x:{l:'Disponibilidade',c:'disp. = MTBF ÷ (MTBF + MTTR)\n99,9%  ≈ 8,8 h parado por ano\n99,99% ≈ 53 min por ano'},
+p:'RAID <b>não é backup</b>: exclusão e ransomware são gravados em todos os discos.',
+st:['Bloco ou arquivo?','Quantos discos podem falhar?','Qual a capacidade útil?'],
+q:'RAID 5 com 4 discos de 2 TB oferece 6 TB úteis e tolera a falha de 1 disco.',a:1,r:'(4 − 1) × 2 TB = 6 TB.',
+f:'SAN: bloco. NAS: arquivo. RAID não é backup.',
+src:'SNIA Dictionary; Patterson, Gibson e Katz (RAID, 1988). '+E},
+
+{d:'ti',t:'Contratações de TIC',s:'Demanda, estudo, riscos, termo.',
+k:'Na Lei 14.133/2021 a contratação tem <b>planejamento, seleção do fornecedor e gestão do contrato</b>. Para TIC, a IN SGD/ME 94/2022 (referência federal) detalha os artefatos.',
+c:[['ETP','por que contratar e qual solução é viável.'],['Termo de referência','o que e como contratar.']],
+m:{t:'Artefatos do planejamento',h:['Artefato','Responde'],r:[['DFD','qual é a necessidade?'],['ETP','qual a melhor solução?'],['Análise de riscos','o que pode dar errado?'],['Pesquisa de preços','quanto custa no mercado?'],['TR','o que será contratado e como?']]},
+x:{l:'Fluxo',c:'DFD -> ETP -> riscos -> TR\n    -> edital -> seleção\n    -> contrato -> gestão\nequipe: requisitante, técnico,\n        administrativo'},
+p:'O ETP vem <b>antes</b> do TR. Pesquisa de preços usa várias fontes (painel, contratações similares), não uma cotação só.',
+st:['A demanda está formalizada?','O ETP justifica a solução?','O TR deriva do ETP?'],
+q:'O termo de referência é elaborado antes do estudo técnico preliminar.',a:0,r:'O TR é construído a partir do ETP.',
+f:'DFD, ETP, riscos, TR: nessa ordem.',
+src:'Lei nº 14.133/2021, arts. 6º, 18 e 23; IN SGD/ME nº 94/2022; IN SEGES/ME nº 65/2021. '+E},
+
+{d:'ti',t:'Gestão e fiscalização de contratos',s:'Mediu, paga proporcional.',
+k:'O contrato tem <b>gestor</b> e <b>fiscais</b> (técnico, requisitante, administrativo). Níveis de serviço (<b>SLA</b>) são medidos pelo <b>IMR</b>, que ajusta o pagamento ao resultado.',
+c:[['Recebimento provisório','verificação inicial, pelo fiscal.'],['Recebimento definitivo','conformidade final, pelo gestor ou comissão.']],
+m:{t:'Medição mensal (ilustrativa)',h:['Indicador','Meta','Medido','Ajuste'],r:[['Chamado crítico em até 4 h','95%','88%','glosa conforme faixa do IMR'],['Disponibilidade','99,5%','99,7%','pagamento integral']]},
+x:{l:'Riscos do contrato',c:'dependência do fornecedor\nfalta de transferência de conhecimento\ncódigo-fonte e propriedade intelectual\nencerramento sem plano de transição'},
+p:'Glosa por IMR <b>não é sanção</b>: é ajuste de pagamento. Multa exige processo com contraditório.',
+st:['O SLA está no contrato?','Foi medido?','O pagamento refletiu a medição?'],
+q:'Fiscal que atesta pagamento integral com SLA descumprido e IMR previsto gera achado de auditoria.',a:1,r:'Pagou por serviço abaixo do contratado.',
+f:'Mediu, pagou proporcional; não mediu, virou achado.',
+src:'Lei nº 14.133/2021, arts. 117 e 140; IN SGD/ME nº 94/2022. '+E},
+
+{d:'ti',t:'LGPD',s:'Poder público trata por lei.',
+k:'A Lei 13.709/2018 protege dados de pessoa natural. Tem <b>10 bases legais</b> (art. 7º) e princípios como finalidade, necessidade e segurança. O poder público trata dados para executar <b>políticas públicas e competências legais</b> (art. 23).',
+c:[['Controlador','decide sobre o tratamento.'],['Operador','trata em nome do controlador.']],
+m:{t:'Qual base legal?',h:['Situação','Base'],r:[['Folha de pagamento do servidor','obrigação legal'],['Cadastro de programa social','execução de políticas públicas'],['Newsletter opcional','consentimento'],['Atendimento de urgência','proteção da vida']]},
+x:{l:'Pontos-chave',c:'dado sensível: art. 5º, II\nencarregado: canal com titular e ANPD\nRIPD: relatório de impacto\nart. 52, §3º: órgão público não leva\n  multa, mas leva advertência,\n  bloqueio, eliminação e publicização'},
+p:'Órgão público em regra <b>não depende de consentimento</b>. Dado anonimizado não é dado pessoal, salvo se a anonimização for revertida.',
+st:['É dado pessoal ou sensível?','Qual a base legal?','Quem é controlador?'],
+q:'A ANPD pode aplicar multa simples a órgão público.',a:0,r:'O art. 52, §3º, exclui as multas para entes públicos.',
+f:'Controlador decide; operador executa; ANPD fiscaliza.',
+src:'Lei nº 13.709/2018, arts. 5º, 7º, 23 e 52. '+E},
+
+{d:'ti',t:'Acesso à informação',s:'20 + 10; 25, 15, 5.',
+k:'A LAI (Lei 12.527/2011) faz da publicidade a regra. <b>Transparência ativa</b>: divulgar sem pedido. <b>Passiva</b>: responder pedidos, sem exigir motivo.',
+c:[['Transparência ativa','sites, portais, dados abertos.'],['Transparência passiva','pedido do cidadão (e-SIC).']],
+m:{t:'Prazos',h:['Item','Prazo'],r:[['Resposta ao pedido','imediata ou até 20 dias'],['Prorrogação','+10 dias, justificada'],['Ultrassecreta','25 anos'],['Secreta','15 anos'],['Reservada','5 anos'],['Informação pessoal','até 100 anos']]},
+x:{l:'Regras',c:'não exigir motivo do pedido\nrecurso: 10 dias\nserviço gratuito (salvo reprodução)\ndiálogo com a LGPD'},
+p:'O órgão <b>não pode</b> exigir justificativa do pedido. A prorrogação é de 10 dias, não de 20.',
+st:['Ativa ou passiva?','Qual o prazo?','Há sigilo classificado?'],
+q:'O prazo de resposta é de 20 dias, prorrogáveis por mais 20.',a:0,r:'A prorrogação é de 10 dias.',
+f:'Responde em 20, prorroga 10; sigilo 25, 15 e 5.',
+src:'Lei nº 12.527/2011, arts. 10, 11, 15, 24 e 31. '+E},
+
+{d:'ti',t:'Governo digital',s:'Digital como regra.',
+k:'A Lei 14.129/2021 traz princípios do governo digital: <b>desburocratização, digital como regra, dados abertos, interoperabilidade</b>, autosserviço e governo como plataforma.',
+c:[['Dados abertos','livres, legíveis por máquina, sem restrição de uso.'],['Interoperabilidade','sistemas trocam dados entre si.']],
+m:{t:'Diretriz na prática',h:['Diretriz','Exemplo'],r:[['Não pedir dado que o Estado já tem','consulta à base oficial'],['Identidade digital','login único'],['Dados abertos','portal com arquivos CSV'],['Laboratórios de inovação','testes de novos serviços']]},
+x:{l:'Alcance',c:'Lei 14.129/2021:\n  União: aplica-se diretamente\n  Estados e municípios: se adotarem\n  por ato normativo próprio\nLei 13.460/2017: direitos do usuário'},
+p:'A Lei 14.129 <b>não</b> se impõe automaticamente a estados e municípios: depende de ato próprio.',
+st:['O serviço pode ser digital?','O dado já existe no governo?','Os sistemas conversam?'],
+q:'A Lei 14.129/2021 aplica-se aos estados que adotarem seus comandos por ato normativo próprio.',a:1,r:'É o que diz o art. 2º.',
+f:'Digital é regra; papel é exceção.',
+src:'Lei nº 14.129/2021, arts. 2º e 3º; Lei nº 13.460/2017. '+E},
+
+{d:'ti',t:'Inglês técnico',s:'Shall obriga; should recomenda.',
+k:'Leia com <b>skimming</b> (ideia geral) e <b>scanning</b> (busca pontual). Em normas ISO, os verbos modais definem a força do requisito.',
+c:[['Cognato verdadeiro','audit = auditoria; risk = risco.'],['Falso cognato','actually = na verdade; eventually = por fim.']],
+m:{t:'Vocabulário',h:['Termo','Significado'],r:[['shall / must','requisito obrigatório'],['should','recomendação'],['may','permissão'],['however / therefore','contudo / portanto'],['although / whereas','embora / ao passo que'],['assessment / finding','avaliação / achado']]},
+x:{l:'Exemplo',c:'"The organization shall\ndetermine the scope of the ISMS."\n-> A organização DEVE determinar\n   o escopo do SGSI.'},
+p:'<b>Eventually</b> não é “eventualmente”; <b>pretend</b> é fingir; <b>data</b> é dados.',
+st:['Leia título e primeiras linhas.','Ache conectores e modais.','Confira falsos cognatos.'],
+q:'Em norma ISO, “should” indica requisito obrigatório.',a:0,r:'“Should” recomenda; “shall” obriga.',
+f:'Shall obriga; should recomenda; may permite.',
+src:'ISO/IEC Directives, Part 2 (formas verbais). '+E}
+];
+
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const ic=(n,cl='')=>`<svg class="${cl}"><use href="#i-${n}"/></svg>`;
+const box=(cls,i,h,b)=>`<section class="box ${cls}"><h3>${ic(i)}${h}</h3><div class="bd">${b}</div></section>`;
+const plain=s=>s.replace(/<[^>]+>/g,'');
+const n={};
+C.forEach((c,i)=>{n[c.d]=(n[c.d]||0)+1;c.no=n[c.d];c.id=c.d+'-'+c.no;c.txt=(c.t+' '+c.s+' '+plain(c.k)+' '+c.c.flat().join(' ')+' '+c.x.c+' '+plain(c.p)+' '+c.q+' '+c.r).toLowerCase()});
+
+function card(c){
+ const t=c.m, d=D[c.d];
+ return `<article class="card" id="${c.id}">
+<header class="ch"><div class="brand">${ic('bulb')}<span>MAPA DE REVISÃO • STC-MA</span>${ic('code','c')}</div>
+<div class="rib">AUDITOR • TECNOLOGIA DA INFORMAÇÃO</div>
+<div class="pill">${d.s} • ${d.n.toUpperCase()} • CARD ${c.no}</div>
+<h2>${c.t}</h2><div class="sub">${c.s}</div></header>
+<div class="grid">
+${box('g','gear','CONCEITO-CHAVE',`<p>${c.k}</p>`)}
+${box('r','scale','COMPARE',c.c.map(([a,b])=>`<p><b>${a}:</b> ${b}</p>`).join(''))}
+${box('b','folder','MICROCASO',`<p class="mc">${t.t}</p><div class="tw"><table><thead><tr>${t.h.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${t.r.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}
+${box('p','code',c.x.l.toUpperCase(),`<div class="win"><div class="dots"><i></i><i></i><i></i></div><pre>${esc(c.x.c)}</pre></div>`)}
+${box('v','warn','CUIDADO COM A PEGADINHA',`<p>${c.p}</p>`)}
+${box('b','brain','PASSO MENTAL',`<ol>${c.st.map((s,i)=>`<li><span>${i+1}</span>${s}</li>`).join('')}</ol>`)}
+${box('b','q','APLICAÇÃO',`<p class="qq">${c.q} Certo ou errado?</p>`)}
+${box('p','bulb','RESPOSTA',`<details class="rv"><summary>Toque para ver a resposta</summary><div class="ans"><span class="mk ${c.a?'ok':'no'}">${c.a?'✓':'✕'}</span><p><b>${c.a?'CERTO':'ERRADO'}.</b> ${c.r}</p></div></details>`)}
+</div>
+<div class="fix"><h3>${ic('star')}PARA FIXAR</h3><p>${c.f}</p></div>
+<div class="src"><h3>${ic('book')}FONTES</h3><p>${c.src}</p></div>
+</article>`;
+}
+
+const tabs=[['all','Todas'],...Object.entries(D).map(([k,v])=>[k,v.n])];
+let cur='all',open=false;
+try{cur=localStorage.getItem('stc-tab')||'all'}catch(e){}
+if(!tabs.some(t=>t[0]===cur))cur='all';
+const T=document.getElementById('tabs'),L=document.getElementById('list'),Q=document.getElementById('q'),I=document.getElementById('idx'),A=document.getElementById('all');
+document.getElementById('cnt').textContent=C.length+' cards';
+
+function render(){
+ T.innerHTML=tabs.map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${v} <small>(${k==='all'?C.length:C.filter(c=>c.d===k).length})</small></button>`).join('');
+ const q=Q.value.trim().toLowerCase();
+ const sel=C.filter(c=>(cur==='all'||c.d===cur)&&(!q||c.txt.includes(q)));
+ L.innerHTML=sel.length?sel.map(card).join(''):'<p class="empty">Nenhum card encontrado para essa busca.</p>';
+ I.innerHTML=sel.map(c=>`<li><a href="#${c.id}">${D[c.d].n}: ${c.t}</a></li>`).join('');
+ if(open)L.querySelectorAll('details.rv').forEach(d=>d.open=true);
+}
+T.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;try{localStorage.setItem('stc-tab',cur)}catch(err){}render();window.scrollTo({top:0})});
+Q.addEventListener('input',render);
+A.addEventListener('click',()=>{open=!open;A.textContent=open?'Esconder respostas':'Mostrar respostas';L.querySelectorAll('details.rv').forEach(d=>d.open=open)});
+render();
+function goHash(){const h=location.hash.slice(1);if(!h)return;let el=document.getElementById(h);if(!el){const c=C.find(x=>x.id===h);if(c){cur='all';Q.value='';render();el=document.getElementById(h)}}if(el)el.scrollIntoView()}
+window.addEventListener('hashchange',goHash);goHash();
+}
+</script>
+</body>
+</html>
