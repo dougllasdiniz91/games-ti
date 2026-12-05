@@ -52,10 +52,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .tools input{flex:1 1 220px;font:600 16px Nunito,sans-serif;border:2px solid #3d4f94;border-radius:12px;padding:9px 12px;background:#fff;color:#18224a;min-height:44px}
 .tools button{font:800 14px Nunito,sans-serif;border:2px solid #fff;background:transparent;color:#fff;border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer}
-.idx{max-width:1000px;margin:18px auto 0;padding:0 max(4vw,16px)}
-.idx summary{font:800 17px "Baloo 2",sans-serif;cursor:pointer;color:var(--ink)}
-.idx ol{columns:2 260px;margin:10px 0 0;padding-left:22px;font-size:15px}
-.idx a{color:var(--ink)}
+.bar .in{position:relative}
+.idx{flex:none}
+.idx summary{list-style:none;display:flex;align-items:center;gap:6px;font:800 14px Nunito,sans-serif;border:2px solid #fff;color:#fff;border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;user-select:none}
+.idx summary::-webkit-details-marker{display:none}
+.idx summary::after{content:"▾";font-size:12px;transition:transform .2s}
+.idx[open] summary{background:var(--yel);border-color:var(--yel);color:#18224a}
+.idx[open] summary::after{transform:rotate(180deg)}
+.idx summary:focus-visible{outline:3px solid #8fd3ff;outline-offset:2px}
+.idx summary small{font-weight:700;opacity:.8}
+.idxp{position:absolute;left:0;right:0;top:calc(100% + 10px);background:var(--paper);color:#18224a;border:2.5px solid var(--yel);border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,.3);max-height:calc(100dvh - var(--barh,200px) - 24px);overflow:auto;overscroll-behavior:contain}
+.idx ol{margin:0;padding:12px 16px 12px 40px;columns:2 300px;column-gap:28px;font-size:15px}
+.idx li{margin:0 0 6px;break-inside:avoid}
+.idx a{color:#18224a;text-decoration:none;display:inline-block;padding:2px 0}
+.idx a:hover{text-decoration:underline}
+@media(max-width:560px){.tools input{flex-basis:100%}.tools>button,.idx{flex:1 1 0}.idx summary{justify-content:center}.idx ol{padding:10px 12px 10px 34px;font-size:16px}.idx li{margin-bottom:2px}.idx a{padding:6px 0}}
 .note{max-width:1000px;margin:8px auto 0;padding:0 max(4vw,16px);color:var(--muted);font-size:14px}
 main{max-width:1000px;margin:0 auto;padding:16px max(4vw,16px) 60px;display:flex;flex-direction:column;gap:28px}
 .empty{text-align:center;color:var(--muted);padding:40px 0}
@@ -66,9 +77,8 @@ main{max-width:1000px;margin:0 auto;padding:16px max(4vw,16px) 60px;display:flex
 </div></header>
 <nav class="bar"><div class="in">
 <div class="tabs" id="tabs" role="toolbar" aria-label="Disciplinas"></div>
-<div class="tools"><input id="q" type="search" placeholder="Buscar: crase, RPO, COSO, Balaiada…" aria-label="Buscar nos cards"><button id="all" type="button">Mostrar respostas</button></div>
+<div class="tools"><input id="q" type="search" placeholder="Buscar: crase, RPO, COSO, Balaiada…" aria-label="Buscar nos cards"><details class="idx" id="idxw"><summary>Índice <small id="idxn"></small></summary><div class="idxp"><ol id="idx"></ol></div></details><button id="all" type="button">Mostrar respostas</button></div>
 </div></nav>
-<details class="idx" id="idxw"><summary>Índice desta seleção</summary><ol id="idx"></ol></details>
 <p class="note">Os microcasos e números dos exemplos são didáticos. Conteúdo programático conferido no Edital nº 1/2026, Anexo V; leis e normas citadas em cada card.</p>
 
 <style>
@@ -853,6 +863,7 @@ function render(){
  const q=Q.value.trim().toLowerCase();
  const sel=C.filter(c=>(cur==='all'||c.d===cur)&&(!q||c.txt.includes(q)));
  L.innerHTML=sel.length?sel.map(card).join(''):'<p class="empty">Nenhum card encontrado para essa busca.</p>';
+ document.getElementById('idxn').textContent='('+sel.length+')';
  I.innerHTML=sel.map(c=>`<li><a href="#${c.id}">${D[c.d].n}: ${c.t}</a></li>`).join('');
  if(open)L.querySelectorAll('details.rv').forEach(d=>d.open=true);
  const at=T.querySelector('[aria-pressed=true]');if(at&&T.scrollWidth>T.clientWidth)T.scrollLeft=at.offsetLeft-T.offsetLeft-16;
@@ -863,7 +874,11 @@ A.addEventListener('click',()=>{open=!open;A.textContent=open?'Esconder resposta
 render();
 function goHash(){const h=location.hash.slice(1);if(!h)return;let el=document.getElementById(h);if(!el){const c=C.find(x=>x.id===h);if(c){cur='all';Q.value='';render();el=document.getElementById(h)}}if(el)el.scrollIntoView()}
 window.addEventListener('hashchange',goHash);goHash();
-const B=document.querySelector('.bar');const pad=()=>document.documentElement.style.scrollPaddingTop=(B.offsetHeight+12)+'px';pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(B);
+const W=document.getElementById('idxw');
+I.addEventListener('click',e=>{if(e.target.closest('a'))W.open=false});
+document.addEventListener('click',e=>{if(W.open&&!W.contains(e.target))W.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&W.open){W.open=false;W.querySelector('summary').focus()}});
+const B=document.querySelector('.bar');const pad=()=>{const r=document.documentElement.style;r.scrollPaddingTop=(B.offsetHeight+12)+'px';r.setProperty('--barh',B.offsetHeight+'px')};pad();if(window.ResizeObserver)new ResizeObserver(pad).observe(B);
 }
 </script>
 </body>
